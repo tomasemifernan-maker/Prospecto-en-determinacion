@@ -147,6 +147,12 @@ Referencia para comparar y para publicidad. No son tareas: los cambios salen de 
 - **Para mostrar:** techo de madera con vigas, ventanas con postigos, estilo cabaña de montaña.
 - **Mejor no mostrar por ahora:** cables a la vista, manchas en el alero de madera.
 
+### Casita 4 (2 personas, horno y anafe eléctrico)
+- Igual a la casita 5: mismo estilo cabaña, bloque a la vista y techo de madera.
+
+### Casita 3 (2 personas, cocina a gas)
+- Es la diferente a todas. Falta ver cómo es (pendiente: video o fotos).
+
 ### Qué remarcar en la publicidad
 - **Estilo rústico real:** madera, ladrillo, bloque y vigas a la vista.
 - **Naturaleza:** todas tienen verde alrededor y galería o espacio afuera.
