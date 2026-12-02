@@ -164,7 +164,7 @@ Noches ocupadas aproximadas, contadas según las celdas de la planilla (sin nomb
 - **Enero:** casita 1: 9 · casita 2: 19 · casita 3: 10 · casitas 4 y 5: 0. Recién empezó a llenarse el **11 de enero**; del 1 al 10 no hubo nadie.
 - **Febrero (el mejor mes):** casita 1: 21 · casita 2: 20 · casita 3: 19 · casitas 4 y 5: 0.
 - **Marzo:** casita 1: 3 · casita 2: 3 · casita 3: 13 · casitas 4 y 5: 0. Casi todo el fin de semana largo de carnaval (1 al 3) y algunos findes en la 3.
-- **Casitas 1 a 3:** unas 117 noches de 270 posibles, el 43%. **Casitas 4 y 5: sin reservas en toda la temporada.**
+- **Casitas 1 a 3:** unas 117 noches de 270 posibles, el 43%. **Las casitas 4 y 5 todavía no existían en 2025.**
 - Estadía promedio: unas 3 noches. Muchos grupos de 2 personas.
 - Precio por noche aproximado: casitas para 4, de $45 mil a $65 mil; casita 3 (para 2), de $35 mil a $50 mil.
 - Ingresos cobrados de enero según la hoja de pagos: $1.540.000.
