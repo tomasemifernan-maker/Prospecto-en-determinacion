@@ -411,7 +411,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 
 /* ---------- Estado ---------- */
-let db=null,canWrite=true,items=[],allItems=[],cur={view:"inicio",cat:"",unit:"",mode:"list",orden:"prio"},f={};
+let db=null,canWrite=true,items=[],allItems=[],rutinas=[],rutEdit=null,rutDel=false,cur={view:"inicio",cat:"",unit:"",mode:"list",orden:"prio"},f={};
 let openId=null,draft=null,saveT=null,pendingSave=false,openProp=null,lastFocus=0,slashState=null,selDivider=-1;
 try{const s=JSON.parse(localStorage.getItem("ayllu-ui")||"{}");if(s.mode)cur.mode=s.mode;if(s.orden)cur.orden=s.orden;}catch(e){}
 const saveUi=()=>{try{localStorage.setItem("ayllu-ui",JSON.stringify({mode:cur.mode,orden:cur.orden}));}catch(e){}};
@@ -433,7 +433,7 @@ function toBlocks(it){
 }
 
 /* ---------- Barra lateral ---------- */
-const VIEWS=[["postergadas","Postergadas","⏸️","Ideas que quedan para más adelante. No aparecen en las casitas ni en Prioridades. Tocá “Traer a este mes” cuando quieras hacer una."],["inicio","Inicio","🏡","Tus casitas y espacios. Tocá uno para ver qué falta ahí."],["prioridades","Prioridades","🎯","Todo ordenado por urgencia. Tocá una sección para ver solo esas ideas."],["u-alta","Urgentes","🔥","Lo que no puede esperar: hay que hacerlo antes de que arranque la temporada."],["u-media","Pronto","🕒","Para hacer apenas esté lo urgente."],["u-baja","Cuando se pueda","🌿","Mejoras para cuando haya tiempo y plata."],["rapidas","Rápidas y fáciles","⚡","Fáciles, de horas y sin costo o con poca plata. Para avanzar en un rato libre."],["haciendo","Haciendo","⏳","Lo que ya empezaste."],["hechas","Hechas","✅","Lo que ya terminaste."],["todas","Todas las pendientes","🗂️","Ordenadas por prioridad: primero lo urgente, y entre lo urgente, lo más fácil, rápido y barato."]];
+const VIEWS=[["rutinas","Rutina de mantenimiento","🧹","Cositas rápidas que se repiten. Tocá ✓ Hecho cuando lo hagas y vuelve a contar."],["postergadas","Postergadas","⏸️","Ideas que quedan para más adelante. No aparecen en las casitas ni en Prioridades. Tocá “Traer a este mes” cuando quieras hacer una."],["inicio","Inicio","🏡","Tus casitas y espacios. Tocá uno para ver qué falta ahí."],["prioridades","Prioridades","🎯","Todo ordenado por urgencia. Tocá una sección para ver solo esas ideas."],["u-alta","Urgentes","🔥","Lo que no puede esperar: hay que hacerlo antes de que arranque la temporada."],["u-media","Pronto","🕒","Para hacer apenas esté lo urgente."],["u-baja","Cuando se pueda","🌿","Mejoras para cuando haya tiempo y plata."],["rapidas","Rápidas y fáciles","⚡","Fáciles, de horas y sin costo o con poca plata. Para avanzar en un rato libre."],["haciendo","Haciendo","⏳","Lo que ya empezaste."],["hechas","Hechas","✅","Lo que ya terminaste."],["todas","Todas las pendientes","🗂️","Ordenadas por prioridad: primero lo urgente, y entre lo urgente, lo más fácil, rápido y barato."]];
 const SECS=["u-alta","u-media","u-baja","rapidas","haciendo","hechas"];
 const fmt=n=>n>=1e6?"$"+(Math.round(n/1e5)/10).toString().replace(".",",")+" M":n>=1000?"$"+Math.round(n/1000)+" mil":"$"+Math.round(n);
 const sumRange=l=>l.reduce((a,i)=>[a[0]+(+i.montoMin||0),a[1]+(+i.montoMax||+i.montoMin||0)],[0,0]);
@@ -480,8 +480,8 @@ function renderSide(){
   const pend=items.filter(i=>i.estado!=="hecho");
   const gv=$("gViews"),gc=$("gCats"),gu=$("gUnits"),ge=$("gEsp");
   [gv,gc,gu,ge].forEach(g=>{while(g.children.length>1)g.lastChild.remove();});
-  const counts={postergadas:allItems.filter(i=>i.postergada).length,inicio:null,"u-alta":pend.filter(i=>i.urgencia==="alta").length,"u-media":pend.filter(i=>i.urgencia==="media").length,"u-baja":pend.filter(i=>i.urgencia==="baja").length,todas:pend.length,rapidas:items.filter(isQuick).length,haciendo:items.filter(i=>i.estado==="haciendo").length,hechas:items.filter(i=>i.estado==="hecho").length};
-  VIEWS.filter(v=>["inicio","prioridades","todas","postergadas"].includes(v[0])).forEach(([k,l,ic])=>gv.append(navBtn(ic,l,!cur.cat&&!cur.unit&&!cur.esp&&cur.view===k,()=>{cur.view=k;cur.cat="";cur.unit="";cur.esp="";render();},counts[k])));
+  const counts={rutinas:rutinas.filter(r=>rutState(r).k==="r").length||null,postergadas:allItems.filter(i=>i.postergada).length,inicio:null,"u-alta":pend.filter(i=>i.urgencia==="alta").length,"u-media":pend.filter(i=>i.urgencia==="media").length,"u-baja":pend.filter(i=>i.urgencia==="baja").length,todas:pend.length,rapidas:items.filter(isQuick).length,haciendo:items.filter(i=>i.estado==="haciendo").length,hechas:items.filter(i=>i.estado==="hecho").length};
+  VIEWS.filter(v=>["inicio","rutinas","prioridades","todas","postergadas"].includes(v[0])).forEach(([k,l,ic])=>gv.append(navBtn(ic,l,!cur.cat&&!cur.unit&&!cur.esp&&cur.view===k,()=>{cur.view=k;cur.cat="";cur.unit="";cur.esp="";render();},counts[k])));
   OPT.categoria.forEach(([k,l,ic])=>gc.append(navBtn(ic,l,cur.cat===k,()=>{cur.cat=k;cur.unit="";cur.esp="";cur.view="todas";render();},pend.filter(i=>i.categoria===k).length)));
   OPT.espacios.forEach(([k,l,ic])=>ge.append(navBtn(ic,l,cur.esp===k,()=>openEsp(k),pend.filter(i=>(i.espacios||[]).includes(k)).length)));
   setTimeout(paintGrps,0);
@@ -562,6 +562,8 @@ function render(){
   $("fbtn").classList.toggle("on",Object.values(f).some(Boolean));
   $("newBtn").hidden=!canWrite;
   if(searching){renderSearch();return;}
+  $("fab").hidden=!canWrite||(!searching&&cur.view==="rutinas"&&!cur.cat&&!cur.unit&&!cur.esp)||!$("peek").hidden;
+  if(!cur.cat&&!cur.unit&&!cur.esp&&cur.view==="rutinas"){$("bar").hidden=true;renderRut();return;}
   if(!cur.cat&&!cur.unit&&!cur.esp&&cur.view==="postergadas"){$("bar").hidden=true;renderPost();return;}
   if(home){renderHome();return;}
   if(prioV){renderPrio();return;}
@@ -611,6 +613,72 @@ function listRow(it){
   r.onclick=()=>openPage(it.id);r.onkeydown=e=>{if(e.key==="Enter")openPage(it.id);};
   return r;
 }
+/* ---------- Rutina de mantenimiento ---------- */
+const FREQ=[[7,"Cada semana"],[15,"Cada 15 días"],[30,"Cada mes"]];
+const RICONS=["🌱","🍂","💧","🌿","💡","🔥","❄️","🧹","🪟","🗑️","🏊","🔧","🧺","🪴","🐜","📌"];
+const DAY=864e5;
+function rutState(r){
+  if(!r.ultima)return{k:"n",t:"Sin registrar · tocá ✓ la primera vez"};
+  const d=Math.floor((Date.now()-new Date(r.ultima).getTime())/DAY),c=+r.cada||7;
+  const h=d===0?"hoy":d===1?"ayer":"hace "+d+" días";
+  if(d>c)return{k:"r",t:"Atrasada · "+h,d};
+  if(d>=c-1)return{k:"y",t:"Toca "+(d>=c?"hoy":"mañana")+" · "+h,d};
+  return{k:"v",t:"Al día · "+h,d};
+}
+function rutBoardHead(box,compact){
+  const st=rutinas.map(rutState);
+  const sum=el("div","rsum");
+  [["r","Atrasadas"],["y","Tocan ya"],["v","Al día"]].forEach(([k,l])=>{const d=el("div");d.append(el("b",null,String(st.filter(x=>x.k===k).length)),document.createTextNode(l));sum.append(d);});
+  box.append(sum);
+}
+function rutRow(r){
+  const s0=rutState(r);const it=el("div","rit k-"+s0.k);
+  const tx=el("div","rtx");tx.append(el("b",null,r.nombre||"Sin nombre"));if(r.detalle)tx.append(el("span",null,r.detalle));tx.append(el("span","rst",s0.t));
+  it.append(el("span","ric",r.icono||"📌"),tx);
+  if(canWrite){
+    const today=r.ultima&&new Date(r.ultima).toDateString()===new Date().toDateString();
+    const b=el("button","rok"+(today?" on":""),today?"✓ Hecho hoy":"✓ Hecho");b.type="button";
+    b.onclick=async e=>{e.stopPropagation();try{if(today&&r.previa!==undefined)await db.collection("rutinas").doc(r.id).update({ultima:r.previa||null,previa:null});else await db.collection("rutinas").doc(r.id).update({ultima:new Date().toISOString(),previa:r.ultima||null});}catch(err){setSync("No se pudo guardar. Revisá la conexión.","bad");}};
+    if(today)b.title="Tocá de nuevo para deshacer";
+    it.append(b);
+    it.tabIndex=0;it.onclick=()=>{rutEdit=r.id;rutDel=false;render();};
+  }
+  return it;
+}
+function rutForm(r){
+  const f=el("div","rform");const n=el("input");n.placeholder="Qué hay que hacer (ej: Cortar el pasto)";n.value=r?.nombre||"";n.id="r-nombre";
+  const d=el("input");d.placeholder="Dónde o detalle (opcional)";d.value=r?.detalle||"";d.id="r-det";
+  const fr=el("div","rchips");let cada=+(r?.cada||7);
+  FREQ.forEach(([v,l])=>{const b=el("button",cada===v?"on":null,l);b.type="button";b.onclick=()=>{cada=v;[...fr.children].forEach(x=>x.classList.toggle("on",x===b));};fr.append(b);});
+  const ic=el("div","richips");let icono=r?.icono||"🧹";
+  RICONS.forEach(x=>{const b=el("button",icono===x?"on":null,x);b.type="button";b.onclick=()=>{icono=x;[...ic.children].forEach(y=>y.classList.toggle("on",y===b));};ic.append(b);});
+  const row=el("div","rbtns");
+  const cancel=el("button","rc","Cancelar");cancel.type="button";cancel.onclick=()=>{rutEdit=null;render();};
+  const save=el("button","rs","Guardar");save.type="button";
+  save.onclick=async()=>{const nombre=n.value.trim();if(!nombre){n.focus();return;}const data={nombre,detalle:d.value.trim(),cada,icono};
+    try{if(r)await db.collection("rutinas").doc(r.id).update(data);else await db.collection("rutinas").add({...data,ultima:null,creada:new Date().toISOString()});rutEdit=null;render();}catch(e){setSync("No se pudo guardar. Revisá la conexión.","bad");}};
+  row.append(cancel,save);
+  if(r){const del=el("button","rd",rutDel?"Tocá de nuevo para borrar":"Borrar");del.type="button";del.onclick=async()=>{if(!rutDel){rutDel=true;del.textContent="Tocá de nuevo para borrar";return;}try{await db.collection("rutinas").doc(r.id).delete();rutEdit=null;render();}catch(e){}};row.prepend(del);}
+  f.append(el("span","rl","Qué"),n,el("span","rl","Dónde"),d,el("span","rl","Cada cuánto"),fr,el("span","rl","Ícono"),ic,row);
+  setTimeout(()=>{if(!r)n.focus();},30);
+  return f;
+}
+function renderRut(){
+  const box=$("view");
+  const ae=document.activeElement;if(ae&&box.contains(ae)&&ae.closest(".rform")&&ae.tagName==="INPUT")return;
+  box.innerHTML="";const bd=el("div","rboard");
+  bd.append(el("h2","rh","Rutina de mantenimiento"),el("p","rsub","Cositas rápidas que se repiten. Tocá ✓ cuando lo hagas y vuelve a contar."));
+  rutBoardHead(bd);
+  if(!rutinas.length)bd.append(el("p","rsub","Todavía no hay rutinas. Sumá la primera abajo."));
+  const groups=[...FREQ];const other=rutinas.filter(r=>!FREQ.some(f=>f[0]===+r.cada));if(other.length)groups.push([0,"Otras"]);
+  groups.forEach(([v,l])=>{
+    const rs=rutinas.filter(r=>v?+r.cada===v:!FREQ.some(f=>f[0]===+r.cada)).sort((a,b)=>({r:0,y:1,n:2,v:3}[rutState(a).k])-({r:0,y:1,n:2,v:3}[rutState(b).k]));
+    if(!rs.length)return;bd.append(el("div","rg",l));
+    rs.forEach(r=>bd.append(rutEdit===r.id?rutForm(r):rutRow(r)));
+  });
+  if(canWrite){if(rutEdit==="new")bd.append(rutForm(null));else{const a=el("button","radd","+ Agregar rutina");a.type="button";a.onclick=()=>{rutEdit="new";render();};bd.append(a);}}
+  box.append(bd);
+}
 function renderPost(){
   const box=$("view");box.innerHTML="";
   const l=allItems.filter(i=>i.postergada).sort((a,b)=>prio(b)-prio(a));
@@ -658,6 +726,10 @@ function renderPrio(){
 function renderHome(){
   const box=$("view");box.innerHTML="";
   if(!items.length){const e=el("div","empty");e.append(el("b",null,"Todavía no hay ideas"),document.createTextNode("Tocá “+ Nueva” para crear la primera."));box.append(e);return;}
+  if(rutinas.length){const st=rutinas.map(rutState),at=st.filter(x=>x.k==="r").length,ya=st.filter(x=>x.k==="y").length;
+    const b=el("button","rhome");b.type="button";
+    const t=el("span","rht");t.append(el("b",null,"🧹 Rutina de mantenimiento"),el("small",null,at?at+(at===1?" atrasada":" atrasadas")+(ya?" · "+ya+" para hacer ya":""):ya?ya+" para hacer ya":"Todo al día"));
+    b.append(t,el("span","rhs","Ver →"));b.classList.toggle("alert",!!at);b.onclick=()=>go("rutinas");box.append(b);}
   box.append(el("h2","esph","Por casita"));
   const ug=el("div","ucasas");
   OPT.unidades.forEach(([u])=>{
@@ -997,6 +1069,8 @@ render();
   if(!db){setSync("No se pudo abrir la lista guardada. Entrá con tu cuenta y recargá.","bad");$("view").innerHTML='<div class="empty"><b>Lista no disponible</b>Esta vista no puede leer las ideas guardadas.</div>';canWrite=false;$("newBtn").hidden=true;$("fab").hidden=true;return;}
   try{const u=await claude.use("user");const w=u?await u.can("data.write"):null;if(w===false)canWrite=false;$("fab").hidden=!canWrite;}catch(e){}
   const timer=setTimeout(()=>setSync("La lista tarda en responder. Revisá la conexión.","bad"),10000);
+  db.collection("rutinas").onSnapshot(rs=>{rutinas=rs.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+  setInterval(()=>{if(cur.view==="rutinas"||cur.view==="inicio")render();},6e5);
   db.collection("casitas").onSnapshot(cs=>{casitas={};cs.docs.forEach(d=>casitas[d.id]=d.data());const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest(".amb")))render();},()=>{});
   db.collection("tareas").onSnapshot(snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
@@ -1074,4 +1148,37 @@ h1.ptitle{font-size:38px!important}
 .back:hover,.pback:hover,.fab:hover,.amb .save:hover,.valform button:hover,.lkform .ok:hover{filter:brightness(.97)}
 .back,.pback{margin:12px 0 10px 10px}
 .fab{position:fixed!important;box-shadow:none!important;filter:drop-shadow(0 6px 12px rgb(80 30 15 / .28))}
+</style>
+<style>
+/* Rutina de mantenimiento: pizarrón */
+.rboard{background:#2F3B32;border:10px solid #8A5A33;border-radius:18px;padding:18px 16px 20px;box-shadow:inset 0 0 40px rgb(0 0 0 / .35),0 10px 24px rgb(60 30 15 / .2);margin-top:6px;max-width:720px}
+.rh{font:700 36px/1 var(--hand);color:#F4EFE2;margin:0}
+.rsub{font:500 19px/1.25 var(--hand);color:#C9D3C4;margin:6px 0 14px}
+.rsum{display:flex;gap:8px;margin-bottom:6px}
+.rsum div{flex:1;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#F4EFE2;background:rgb(255 255 255 / .08)}
+.rsum b{display:block;font-size:22px}
+.rg{font:700 23px var(--hand);color:#E9C46A;margin:14px 2px 6px}
+.rit{display:flex;align-items:center;gap:10px;background:#F7F2E7;border-radius:12px;padding:10px 10px 10px 12px;margin-bottom:8px;border-left:7px solid var(--c);cursor:pointer;color:#2B1D18}
+.rit.k-r{--c:#B23A2C}.rit.k-y{--c:#C98A1E}.rit.k-v{--c:#4D6B3A}.rit.k-n{--c:#9A8F84}
+.ric{font-size:24px;width:30px;text-align:center;flex:none}
+.rtx{flex:1;min-width:0}.rtx b{display:block;font-size:15px}.rtx span{display:block;font-size:12.5px;color:#6E6258}
+.rtx .rst{font-weight:700;color:var(--c);margin-top:2px}
+.rok{flex:none;border:2px solid #4D6B3A;background:#fff;color:#4D6B3A;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.rok.on{background:#4D6B3A;color:#fff}
+.radd{margin-top:10px;width:100%;border:2px dashed #C9D3C4;background:none;color:#F4EFE2;border-radius:12px;padding:10px;font:700 21px var(--hand)}
+.rform{background:#F7F2E7;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;color:#2B1D18}
+.rform input{border:1px solid #D9CDBE;border-radius:8px;padding:9px 10px;font-size:15px;background:#fff;color:#2B1D18}
+.rl{font-size:12px;font-weight:700;color:#6E6258;margin-top:4px}
+.rchips,.richips{display:flex;flex-wrap:wrap;gap:6px}
+.rchips button{border:1.5px solid #D9CDBE;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:#2B1D18}
+.richips button{border:1.5px solid transparent;background:#fff;border-radius:8px;width:36px;height:36px;font-size:19px}
+.rchips button.on,.richips button.on{border-color:#4D6B3A;background:#E4EEDD}
+.rbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+.rbtns button{border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;border:1.5px solid #D9CDBE;background:#fff;color:#2B1D18}
+.rbtns .rs{background:#4D6B3A;border-color:#4D6B3A;color:#fff}
+.rbtns .rd{margin-right:auto;color:#B23A2C;border-color:#E9C6BF}
+.rhome{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#2F3B32;border:6px solid #8A5A33;border-radius:14px;padding:12px 16px;margin-top:16px;color:#F4EFE2;font:inherit}
+.rhome .rht{flex:1;min-width:0}.rhome b{display:block;font:700 24px/1.1 var(--hand)}
+.rhome small{font-size:13.5px;color:#C9D3C4}.rhome.alert small{color:#F2A99E;font-weight:700}
+.rhome .rhs{font-weight:700;color:#E9C46A;white-space:nowrap}
 </style>
