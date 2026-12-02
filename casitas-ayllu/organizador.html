@@ -369,6 +369,7 @@ h1.ptitle{font:700 42px/1.05 var(--disp);letter-spacing:0;color:var(--acc);margi
   <div class="ptop">
     <button type="button" class="pback" id="pclose"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7M8 12h12"/></svg>Volver</button>
     <button type="button" class="pdone" id="pdone">✓ Marcar como hecha</button>
+    <button type="button" class="pdone" id="ppost">⏸️ Postergar</button>
     <span class="saved" id="saved"></span>
     <button class="ib danger" id="pdel" aria-label="Borrar" title="Borrar"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
   </div>
@@ -410,7 +411,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
 
 /* ---------- Estado ---------- */
-let db=null,canWrite=true,items=[],cur={view:"inicio",cat:"",unit:"",mode:"list",orden:"prio"},f={};
+let db=null,canWrite=true,items=[],allItems=[],cur={view:"inicio",cat:"",unit:"",mode:"list",orden:"prio"},f={};
 let openId=null,draft=null,saveT=null,pendingSave=false,openProp=null,lastFocus=0,slashState=null,selDivider=-1;
 try{const s=JSON.parse(localStorage.getItem("ayllu-ui")||"{}");if(s.mode)cur.mode=s.mode;if(s.orden)cur.orden=s.orden;}catch(e){}
 const saveUi=()=>{try{localStorage.setItem("ayllu-ui",JSON.stringify({mode:cur.mode,orden:cur.orden}));}catch(e){}};
@@ -432,7 +433,7 @@ function toBlocks(it){
 }
 
 /* ---------- Barra lateral ---------- */
-const VIEWS=[["inicio","Inicio","🏡","Tus casitas y espacios. Tocá uno para ver qué falta ahí."],["prioridades","Prioridades","🎯","Todo ordenado por urgencia. Tocá una sección para ver solo esas ideas."],["u-alta","Urgentes","🔥","Lo que no puede esperar: hay que hacerlo antes de que arranque la temporada."],["u-media","Pronto","🕒","Para hacer apenas esté lo urgente."],["u-baja","Cuando se pueda","🌿","Mejoras para cuando haya tiempo y plata."],["rapidas","Rápidas y fáciles","⚡","Fáciles, de horas y sin costo o con poca plata. Para avanzar en un rato libre."],["haciendo","Haciendo","⏳","Lo que ya empezaste."],["hechas","Hechas","✅","Lo que ya terminaste."],["todas","Todas las pendientes","🗂️","Ordenadas por prioridad: primero lo urgente, y entre lo urgente, lo más fácil, rápido y barato."]];
+const VIEWS=[["postergadas","Postergadas","⏸️","Ideas que quedan para más adelante. No aparecen en las casitas ni en Prioridades. Tocá “Traer a este mes” cuando quieras hacer una."],["inicio","Inicio","🏡","Tus casitas y espacios. Tocá uno para ver qué falta ahí."],["prioridades","Prioridades","🎯","Todo ordenado por urgencia. Tocá una sección para ver solo esas ideas."],["u-alta","Urgentes","🔥","Lo que no puede esperar: hay que hacerlo antes de que arranque la temporada."],["u-media","Pronto","🕒","Para hacer apenas esté lo urgente."],["u-baja","Cuando se pueda","🌿","Mejoras para cuando haya tiempo y plata."],["rapidas","Rápidas y fáciles","⚡","Fáciles, de horas y sin costo o con poca plata. Para avanzar en un rato libre."],["haciendo","Haciendo","⏳","Lo que ya empezaste."],["hechas","Hechas","✅","Lo que ya terminaste."],["todas","Todas las pendientes","🗂️","Ordenadas por prioridad: primero lo urgente, y entre lo urgente, lo más fácil, rápido y barato."]];
 const SECS=["u-alta","u-media","u-baja","rapidas","haciendo","hechas"];
 const fmt=n=>n>=1e6?"$"+(Math.round(n/1e5)/10).toString().replace(".",",")+" M":n>=1000?"$"+Math.round(n/1000)+" mil":"$"+Math.round(n);
 const sumRange=l=>l.reduce((a,i)=>[a[0]+(+i.montoMin||0),a[1]+(+i.montoMax||+i.montoMin||0)],[0,0]);
@@ -479,8 +480,8 @@ function renderSide(){
   const pend=items.filter(i=>i.estado!=="hecho");
   const gv=$("gViews"),gc=$("gCats"),gu=$("gUnits"),ge=$("gEsp");
   [gv,gc,gu,ge].forEach(g=>{while(g.children.length>1)g.lastChild.remove();});
-  const counts={inicio:null,"u-alta":pend.filter(i=>i.urgencia==="alta").length,"u-media":pend.filter(i=>i.urgencia==="media").length,"u-baja":pend.filter(i=>i.urgencia==="baja").length,todas:pend.length,rapidas:items.filter(isQuick).length,haciendo:items.filter(i=>i.estado==="haciendo").length,hechas:items.filter(i=>i.estado==="hecho").length};
-  VIEWS.filter(v=>["inicio","prioridades","todas"].includes(v[0])).forEach(([k,l,ic])=>gv.append(navBtn(ic,l,!cur.cat&&!cur.unit&&!cur.esp&&cur.view===k,()=>{cur.view=k;cur.cat="";cur.unit="";cur.esp="";render();},counts[k])));
+  const counts={postergadas:allItems.filter(i=>i.postergada).length,inicio:null,"u-alta":pend.filter(i=>i.urgencia==="alta").length,"u-media":pend.filter(i=>i.urgencia==="media").length,"u-baja":pend.filter(i=>i.urgencia==="baja").length,todas:pend.length,rapidas:items.filter(isQuick).length,haciendo:items.filter(i=>i.estado==="haciendo").length,hechas:items.filter(i=>i.estado==="hecho").length};
+  VIEWS.filter(v=>["inicio","prioridades","todas","postergadas"].includes(v[0])).forEach(([k,l,ic])=>gv.append(navBtn(ic,l,!cur.cat&&!cur.unit&&!cur.esp&&cur.view===k,()=>{cur.view=k;cur.cat="";cur.unit="";cur.esp="";render();},counts[k])));
   OPT.categoria.forEach(([k,l,ic])=>gc.append(navBtn(ic,l,cur.cat===k,()=>{cur.cat=k;cur.unit="";cur.esp="";cur.view="todas";render();},pend.filter(i=>i.categoria===k).length)));
   OPT.espacios.forEach(([k,l,ic])=>ge.append(navBtn(ic,l,cur.esp===k,()=>openEsp(k),pend.filter(i=>(i.espacios||[]).includes(k)).length)));
   setTimeout(paintGrps,0);
@@ -561,6 +562,7 @@ function render(){
   $("fbtn").classList.toggle("on",Object.values(f).some(Boolean));
   $("newBtn").hidden=!canWrite;
   if(searching){renderSearch();return;}
+  if(!cur.cat&&!cur.unit&&!cur.esp&&cur.view==="postergadas"){$("bar").hidden=true;renderPost();return;}
   if(home){renderHome();return;}
   if(prioV){renderPrio();return;}
   if(cur.unit){renderUnit();return;}
@@ -609,9 +611,22 @@ function listRow(it){
   r.onclick=()=>openPage(it.id);r.onkeydown=e=>{if(e.key==="Enter")openPage(it.id);};
   return r;
 }
+function renderPost(){
+  const box=$("view");box.innerHTML="";
+  const l=allItems.filter(i=>i.postergada).sort((a,b)=>prio(b)-prio(a));
+  const c=el("p","count");c.textContent=l.length===1?"1 idea postergada":l.length+" ideas postergadas";box.append(c);
+  if(!l.length){const e=el("div","empty");e.append(el("b",null,"No hay nada postergado"));box.append(e);return;}
+  const rows=el("div","rows");
+  l.forEach(it=>{const r=el("div","row");r.tabIndex=0;const p=el("div","props");p.append(...pillsFor(it,true));
+    r.append(el("span","ico",iconOf(it)),el("span","tt",it.titulo||"Sin título"),p);
+    if(canWrite){const b=el("button","dbtn","↑ Traer a este mes");b.type="button";b.onclick=e=>{e.stopPropagation();setPost(it,false);};r.append(b);}
+    r.onclick=()=>openPage(it.id);rows.append(r);});
+  box.append(rows);
+}
+async function setPost(it,v){try{await write(it.id,{postergada:v});}catch(e){setSync("No se pudo guardar. Revisá la conexión.","bad");}}
 function renderSearch(){
   const box=$("view");box.innerHTML="";const q=qv();
-  const l=items.filter(i=>hay(i).includes(q)).sort((a,b)=>(a.estado==="hecho")-(b.estado==="hecho")||prio(b)-prio(a));
+  const l=allItems.filter(i=>hay(i).includes(q)).sort((a,b)=>(a.estado==="hecho")-(b.estado==="hecho")||prio(b)-prio(a));
   const c=el("p","count");c.textContent=l.length===1?"1 resultado":l.length+" resultados";box.append(c);
   if(!l.length){const e=el("div","empty");e.append(el("b",null,"No encontré nada con esa palabra"),document.createTextNode("Probá con otra, por ejemplo “ducha”, “baño” o “Easy”."));box.append(e);return;}
   const rows=el("div","rows");l.forEach(it=>rows.append(listRow(it)));box.append(rows);
@@ -738,7 +753,7 @@ async function flush(){
 
 /* ---------- Página de la idea ---------- */
 function openPage(id){$("fab").hidden=true;
-  const it=items.find(i=>i.id===id);if(!it)return;
+  const it=allItems.find(i=>i.id===id);if(!it)return;
   openId=id;openProp=null;selDivider=-1;
   draft={titulo:it.titulo||"",bloques:toBlocks(it)};
   $("peek").hidden=false;$("scrim").hidden=false;$("confirm").hidden=true;$("iconpick").hidden=true;
@@ -753,9 +768,11 @@ $("pclose").onclick=closePage;$("scrim").onclick=closePage;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("slash").hidden)return hideSlash();if(!$("peek").hidden)closePage();else closeSide();}});
 function paintHead(it){
   $("bigicon").textContent=iconOf(it);
+  $("ppost").textContent=it.postergada?"↑ Traer a este mes":"⏸️ Postergar";$("ppost").hidden=!canWrite;
   const dn=it.estado==="hecho";$("pdone").textContent=dn?"↺ Volver a pendiente":"✓ Marcar como hecha";$("pdone").classList.toggle("on",dn);
 }
-$("pdone").onclick=()=>{const it=items.find(i=>i.id===openId);if(it)toggleDone(it);};
+$("ppost").onclick=()=>{const it=allItems.find(i=>i.id===openId);if(it)setPost(it,!it.postergada);};
+$("pdone").onclick=()=>{const it=allItems.find(i=>i.id===openId);if(it)toggleDone(it);};
 $("pdel").onclick=()=>{$("confirm").hidden=false;};
 $("noDel").onclick=()=>{$("confirm").hidden=true;};
 $("yesDel").onclick=async()=>{const id=openId;pendingSave=false;try{await db.collection("tareas").doc(id).delete();openId=null;draft=null;$("peek").hidden=true;$("scrim").hidden=true;}catch(e){$("saved").textContent="No se pudo borrar";}};
@@ -784,7 +801,7 @@ function renderProps(it){
       const mn=+it.montoMin||0,mx=+it.montoMax||0;
       pv.append((mn||mx)?el("span","pill a","≈ "+rangeTxt(mn,mx)):el("span","pill e","Sin calcular"));
       row.append(pl,pv);
-      if(canWrite){pv.tabIndex=0;pv.onclick=()=>{openProp=openProp===k?null:k;renderProps(items.find(i=>i.id===openId));};}
+      if(canWrite){pv.tabIndex=0;pv.onclick=()=>{openProp=openProp===k?null:k;renderProps(allItems.find(i=>i.id===openId));};}
       if(openProp===k){
         const fm=el("div","valform");
         const l1=el("label",null,"Desde $"),i1=el("input");i1.type="number";i1.inputMode="numeric";i1.value=mn||"";l1.append(i1);
@@ -817,7 +834,7 @@ function renderProps(it){
     }
     row.append(pl,pv);
     if(canWrite){
-      pv.tabIndex=0;pv.onclick=()=>{openProp=openProp===k?null:k;renderProps(items.find(i=>i.id===openId));};
+      pv.tabIndex=0;pv.onclick=()=>{openProp=openProp===k?null:k;renderProps(allItems.find(i=>i.id===openId));};
       pv.onkeydown=e=>{if(e.key==="Enter")pv.click();};
     }
     if(openProp===k){
@@ -969,7 +986,7 @@ $("newBtn").onclick=async()=>{
   if(!db)return;
   const now=new Date().toISOString();
   const data={titulo:"",urgencia:(cur.view||"").startsWith("u-")&&!cur.cat&&!cur.unit&&!cur.esp?cur.view.slice(2):"",facilidad:"",rapidez:"",dinero:"",estado:cur.view==="haciendo"?"haciendo":"pendiente",categoria:cur.cat||"",unidades:cur.unit?[cur.unit]:[],espacios:cur.esp?[cur.esp]:[],costo:"",bloques:[],creada:now,actualizada:now};
-  try{const ref=await db.collection("tareas").add(data);items.push({id:ref.id,...data});openPage(ref.id);setTimeout(()=>$("ititle").focus(),60);}
+  try{const ref=await db.collection("tareas").add(data);allItems.push({id:ref.id,...data});items.push({id:ref.id,...data});openPage(ref.id);setTimeout(()=>$("ititle").focus(),60);}
   catch(e){setSync("No se pudo crear la idea. Revisá la conexión.","bad");}
 };
 
@@ -983,11 +1000,11 @@ render();
   db.collection("casitas").onSnapshot(cs=>{casitas={};cs.docs.forEach(d=>casitas[d.id]=d.data());const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest(".amb")))render();},()=>{});
   db.collection("tareas").onSnapshot(snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
-    items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    allItems=snap.docs.map(d=>({id:d.id,...d.data()}));items=allItems.filter(i=>!i.postergada);
     const last=items.map(i=>i.actualizada||"").sort().pop();
     setSync(last?"Sincronizado · última edición "+new Date(last).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Sincronizado");
     if(openId){
-      const it=items.find(i=>i.id===openId);
+      const it=allItems.find(i=>i.id===openId);
       if(!it){openId=null;draft=null;$("peek").hidden=true;$("scrim").hidden=true;}
       else{
         paintHead(it);
