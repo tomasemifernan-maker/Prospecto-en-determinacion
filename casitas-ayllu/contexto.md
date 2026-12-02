@@ -116,3 +116,39 @@ Requisitos: cómoda en celular y compu. Empezar por lo más simple (módulos 1 y
 - Tarifas publicadas en marzo 2026: casitas para 4 a $60.000 y para 2 a $40.000. En finde largo, $80.000 y $60.000.
 - Se usaron descuentos: 15% en fechas libres de febrero y 25% en los últimos días de febrero.
 - Las publicaciones son casi todas flyers con mucho texto y estilos distintos entre sí (vino, óxido, crema, letra cursiva). Hay una con personas generadas por IA.
+
+## Cómo es cada casita (de los videos del 2/12/2026)
+Referencia para comparar y para publicidad. No son tareas: los cambios salen de la lista de papá.
+
+### Casita 1 (hasta 4 personas, cocina a gas)
+- Dormitorio con cama, cortinas claras de tela, aire acondicionado y una lámina enmarcada.
+- Cocina con bacha doble y mueble de madera; termotanque eléctrico arriba de la bacha.
+- Baño con azulejos gris celeste, piso granito oscuro y ducha con cortina.
+- Ropero grande de madera, mesa de luz de madera y pared de ladrillo blanco a la vista.
+- **Para mostrar:** pared de ladrillo blanco, luz natural del dormitorio.
+- **Mejor no mostrar por ahora:** termo sobre la bacha, ropero gastado, baño hasta que se arregle.
+
+### Casita 2 (hasta 4 personas, horno y anafe eléctrico)
+- Galería con columnas óxido, sillón de madera y vista al parque verde.
+- Puerta de madera machimbrada con el número 2 y ventanita.
+- Farol colgante de hierro y vidrio; aplique de pared tipo jaula con lámpara a la vista.
+- Puerta de placard rústica de madera en Z.
+- Piso granito claro, cocina al fondo, cortinas bordó, heladera Hisense.
+- Baño con azulejos gris celeste y estante de vidrio.
+- **Para mostrar:** galería con el sillón y el verde, puerta de madera con el 2, farol, placard rústico.
+- **Mejor no mostrar por ahora:** cortinas desteñidas, manchas de humedad del baño, toallero roto.
+
+### Casita 5 (2 personas, horno y anafe eléctrico)
+- La más distinta: **paredes de bloque a la vista, techo de madera con vigas** y ventanas de madera con postigos y celosías.
+- Dormitorio con mesa de luz de madera y lámpara de mesa.
+- Kitchenette con bacha, revestimiento de ladrillo y aplique negro.
+- Baño con lavatorio de pie y paredes amarillo cálido.
+- Rodeada de verde, en contacto directo con la vegetación.
+- **Para mostrar:** techo de madera con vigas, ventanas con postigos, estilo cabaña de montaña.
+- **Mejor no mostrar por ahora:** cables a la vista, manchas en el alero de madera.
+
+### Qué remarcar en la publicidad
+- **Estilo rústico real:** madera, ladrillo, bloque y vigas a la vista.
+- **Naturaleza:** todas tienen verde alrededor y galería o espacio afuera.
+- **Cada casita es distinta:** la 5 tipo cabaña, la 2 con galería, la 1 con ladrillo blanco. Conviene publicarlas por separado, cada una con su personalidad.
+- **Equipadas:** aire acondicionado, cocina y heladera en todas.
