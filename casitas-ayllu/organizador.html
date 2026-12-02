@@ -614,13 +614,14 @@ function listRow(it){
   return r;
 }
 /* ---------- Rutina de mantenimiento ---------- */
-const FREQ=[[7,"Cada semana"],[15,"Cada 15 días"],[30,"Cada mes"]];
+const FREQ=[[1,"Todos los días"],[7,"Cada semana"],[15,"Cada 15 días"],[30,"Cada mes"]];
 const RICONS=["🌱","🍂","💧","🌿","💡","🔥","❄️","🧹","🪟","🗑️","🏊","🔧","🧺","🪴","🐜","📌"];
 const DAY=864e5;
 function rutState(r){
   if(!r.ultima)return{k:"n",t:"Sin registrar · tocá ✓ la primera vez"};
   const d=Math.floor((Date.now()-new Date(r.ultima).getTime())/DAY),c=+r.cada||7;
   const h=d===0?"hoy":d===1?"ayer":"hace "+d+" días";
+  if(c===1){if(d===0)return{k:"v",t:"Hecho hoy",d};if(d===1)return{k:"y",t:"Toca hoy",d};return{k:"r",t:"Atrasada · "+h,d};}
   if(d>c)return{k:"r",t:"Atrasada · "+h,d};
   if(d>=c-1)return{k:"y",t:"Toca "+(d>=c?"hoy":"mañana")+" · "+h,d};
   return{k:"v",t:"Al día · "+h,d};
