@@ -170,3 +170,9 @@ Noches ocupadas aproximadas, contadas según las celdas de la planilla (sin nomb
 - Precio por noche aproximado: casitas para 4, de $45 mil a $65 mil; casita 3 (para 2), de $35 mil a $50 mil.
 - Ingresos cobrados de enero según la hoja de pagos: $1.540.000.
 - Hubo al menos una huésped que repitió (febrero y marzo).
+
+## Temporada 2026-27 (precios y promos, según papá)
+- Casita para 4 (1 y 2): **$80.000 por noche**.
+- Casita para 2 (3, 4 y 5): **$65.000 por noche**.
+- Promo: **7 noches, pagás 6**.
+- Promo: **más de 3 noches, 10% de descuento**.
