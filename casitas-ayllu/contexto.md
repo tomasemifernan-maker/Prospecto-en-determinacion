@@ -174,6 +174,10 @@ Noches ocupadas aproximadas, contadas según las celdas de la planilla (sin nomb
 
 ## Temporada 2026-27 (precios y promos, según papá)
 - Casita para 4 (1 y 2): **$80.000 por noche**.
-- Casita para 2 (3, 4 y 5): **$65.000 por noche**.
+- Casita para 2 (3, 4 y 5): **$60.000 por noche**.
 - Promo: **7 noches, pagás 6**.
 - Promo: **más de 3 noches, 10% de descuento**.
+
+## Prestaciones que se publican (de los posts de Instagram)
+- Cerca del río, vista a las sierras, parque y asador, aire frío/calor, cocina equipada (vajilla completa), ropa de cama, pet friendly, cocheras semicubiertas, Smart TV.
+- Dirección en los posts: Fader y Ojeda, Santa Mónica. Teléfono escrito como 354 651 3006.
