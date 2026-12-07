@@ -1,6 +1,7 @@
 # Contexto – Casitas Ayllu
 
 Instagram: [@casitasayllu](https://www.instagram.com/casitasayllu)
+WhatsApp del complejo (de la bio de Instagram): 3546 513006
 Última actualización: 20/11/2026
 
 ## Cómo trabajar con Tomás
