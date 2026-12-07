@@ -12,6 +12,7 @@ WhatsApp del complejo (de la bio de Instagram): 3546 513006
 - Mostrarle al papá lo que se arme antes de aplicarlo: es su negocio.
 - **Antes de cambiar el organizador (diseño o funciones), mandar una propuesta o vista previa y esperar su OK.** Si un pedido es ambiguo, preguntar o mostrar opciones en vez de suponer.
 - Para diseño, usar la guía de diseño visual (skill de diseño) y mostrar opciones dibujadas.
+- **La publicidad no lleva el estilo del organizador:** son dos cosas separadas. Flyers con estética de hotelería (fotos grandes, serif elegante, mucho aire), sin tarjetas ni emojis de app.
 
 ## Quién lleva esto
 - **Tomás Fernández**, Córdoba capital. Ideó el "nuevo comienzo" del complejo.
