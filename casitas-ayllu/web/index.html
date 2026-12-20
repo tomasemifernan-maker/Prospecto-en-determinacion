@@ -1,5 +1,5 @@
 <title>Casitas Ayllu</title>
-<meta name="claude:search" content="Web pública de un complejo de cinco casitas en las sierras, con portada a pantalla completa y fotos que se mueven al hacer scroll. Muestra las casitas, el lugar, videos, precios de temporada y una fachada de ocupación donde cada ventana es una noche libre u ocupada. Se consulta y reserva por WhatsApp con un mensaje ya armado. Parecida a la web de una posada o cabañas de montaña.">
+<meta name="claude:search" content="Web pública de un complejo de cinco casitas en las sierras, con portada a pantalla completa y fotos que se mueven al hacer scroll. Muestra cada casita con su video y fotos, un recorrido a pie hasta el río que avanza con el scroll, paseos de la zona, videos, precios de temporada y una fachada de ocupación donde cada ventana es una noche libre u ocupada. Se consulta y reserva por WhatsApp con un mensaje ya armado. Parecida a la web de una posada o cabañas de montaña.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -162,6 +162,54 @@ footer p{color:var(--soft)}
 .fab.on{opacity:1;transform:none}
 .fab svg{width:30px;height:30px}
 .draft{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:55;font-size:13px;background:rgba(0,0,0,.6);color:var(--soft);padding:6px 12px;border-radius:999px}
+
+/* elegí tu casita */
+.cas{display:grid;gap:0;margin-top:50px;border-top:1px solid var(--line)}
+.cas article{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(28px,4vw,48px) 0;border-bottom:1px solid var(--line);align-items:center}
+.cas article:nth-child(even) .media{order:2}
+@media(max-width:760px){.cas article{grid-template-columns:minmax(0,1fr)}.cas article:nth-child(even) .media{order:0}}
+.media{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:8px;aspect-ratio:16/10}
+.media>div{border:1px dashed rgba(243,233,220,.25);background:radial-gradient(80% 80% at 30% 20%,#2a1e19,#110c0a);display:flex;align-items:flex-end;padding:12px;font-size:13px;color:var(--lamp);position:relative}
+.media .v{grid-row:span 2;font-size:14px}
+.media .v::before{content:"";position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px;border-radius:50%;border:1px solid rgba(243,233,220,.4)}
+.media .v::after{content:"";position:absolute;top:50%;left:50%;margin:-9px 0 0 -4px;border-left:14px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent;opacity:.8}
+.cas h3{font-size:clamp(32px,3.6vw,46px)}
+.cas .cap{color:var(--oxi);font-size:15px;margin-top:6px}
+.cas ul{list-style:none;padding:0;margin:16px 0 22px;color:var(--soft)}
+.cas li{padding:4px 0}
+.cas li::before{content:"";display:inline-block;width:14px;height:1px;background:var(--oxi);vertical-align:middle;margin-right:12px}
+.cas .acts{display:flex;gap:10px;flex-wrap:wrap}
+.house.hi .wall{box-shadow:0 0 0 3px var(--oxi),0 0 40px rgba(193,88,58,.5)}
+
+/* camino al río */
+#rio{height:320vh;position:relative;background:#0b0807}
+#rio .st{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;padding-block:80px 40px}
+@media(max-width:760px){#rio .st{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding-block:76px 24px;gap:18px}}
+.scr{position:relative;height:100%;max-height:78vh;border:1px dashed rgba(243,233,220,.25);background:radial-gradient(90% 90% at 50% 30%,#2a1e19,#0d0908);overflow:hidden;display:flex;align-items:flex-end;padding:20px}
+.scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scr .hud{position:relative;z-index:2;display:flex;justify-content:space-between;width:100%;font-size:14px;color:var(--lamp);gap:10px;flex-wrap:wrap}
+.scr .ret{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--soft);font:italic 400 clamp(20px,2.2vw,28px)/1.35 var(--serif)}
+.steps{list-style:none;padding:0;margin:26px 0 0;position:relative}
+.steps::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.steps .fill{position:absolute;left:7px;top:8px;width:1px;background:var(--lamp);height:0}
+.steps li{position:relative;padding:0 0 22px 34px;color:var(--dim);transition:color .3s}
+.steps li::before{content:"";position:absolute;left:2px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1px solid var(--dim)}
+.steps li.on{color:var(--ink)}
+.steps li.on::before{background:var(--lamp);border-color:var(--lamp);box-shadow:0 0 12px var(--lamp)}
+.steps b{display:block;font:500 22px var(--serif)}
+@media(max-width:760px){.rtx h2{font-size:34px}.rtx .lead,.steps{display:none}}
+
+/* paseos */
+.pas{margin-top:50px;border-top:1px solid var(--line)}
+.pas article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);padding:26px 0;border-bottom:1px solid var(--line);align-items:center}
+@media(max-width:760px){.pas article{grid-template-columns:minmax(0,1fr)}}
+.pas h3{font-size:clamp(26px,2.6vw,32px)}
+.pas .w{font-size:14px;color:var(--oxi);margin-top:4px}
+.pas p{color:var(--soft)}
+.km{display:flex;align-items:center;gap:12px;font:500 clamp(28px,3vw,38px) var(--serif);color:var(--lamp)}
+.km i{flex:1;height:2px;background:var(--line);position:relative}
+.km i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--k);background:linear-gradient(90deg,var(--oxi),var(--lamp))}
+.km small{font:300 14px var(--sans);color:var(--dim);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#down i{animation:none}html{scroll-behavior:auto}}
 </style>
 
@@ -169,7 +217,7 @@ footer p{color:var(--soft)}
 
 <nav id="nav">
   <a class="mk" href="#top"><img src="logo.png" alt="">Casitas Ayllu</a>
-  <div class="ln"><a href="#lugar">El lugar</a><a href="#casitas">Las casitas</a><a href="#videos">Videos</a><a href="#ocupacion">Ocupación</a><a href="#contacto">Contacto</a></div>
+  <div class="ln"><a href="#lugar">El lugar</a><a href="#casitas">Las casitas</a><a href="#rio">Al río</a><a href="#paseos">Paseos</a><a href="#ocupacion">Ocupación</a><a href="#contacto">Contacto</a></div>
   <a class="bt" id="navwa" href="#">Reservar</a>
 </nav>
 
@@ -238,6 +286,15 @@ footer p{color:var(--soft)}
   </div>
 </section>
 
+
+<section class="band" id="elegi" style="padding-top:0">
+  <div class="in">
+    <div class="kick">Elegí tu casita</div>
+    <h2>Cada una tiene lo suyo</h2>
+    <p class="lead" style="margin-top:18px">Mirá el video y las fotos de cada casita y reservá la que más te guste.</p>
+    <div class="cas" id="cas"></div>
+  </div>
+</section>
 <section class="ch" style="min-height:110vh">
   <div class="ph" data-sp=".25" style="background-image:url(noche.jpg);background-position:center 55%"></div>
   <div class="tx in" data-sp="-.12">
@@ -261,6 +318,27 @@ footer p{color:var(--soft)}
   </div>
 </section>
 
+
+<section id="rio">
+  <div class="st in">
+    <div class="scr">
+      <video id="rv" muted playsinline preload="auto"></video>
+      <div class="ret" id="rret">Acá va el video caminando del complejo al río.<br>Avanza a medida que bajás, como en Google Maps.</div>
+      <div class="hud"><span id="rcu">Cuadra 0 de 5</span><span>Falta grabar</span></div>
+    </div>
+    <div class="rtx">
+      <div class="kick">Camino al río</div>
+      <h2>Cinco cuadras y estás en el agua</h2>
+      <ol class="steps" id="steps"><span class="fill" id="sfill"></span>
+        <li><b>Salís de la casita</b>Por el parque, entre la pérgola y el asador.</li>
+        <li><b>Fader y Ojeda</b>La esquina del complejo, en Santa Mónica.</li>
+        <li><b>Caminás por el barrio</b>Calles tranquilas, con las sierras de fondo.</li>
+        <li><b>El bosque nativo</b>La sombra de los árboles junto al río.</li>
+        <li><b>El río</b>Para meterse, tomar mate y quedarse la tarde.</li>
+      </ol>
+    </div>
+  </div>
+</section>
 <section class="band" id="videos">
   <div class="in">
     <div class="kick">Videos</div>
@@ -290,6 +368,16 @@ footer p{color:var(--soft)}
   </div>
 </section>
 
+
+<section class="band" id="paseos">
+  <div class="in">
+    <div class="kick">Paseos</div>
+    <h2>Qué hacer en Calamuchita</h2>
+    <p class="lead" style="margin-top:18px">Los clásicos de la zona, de los que se hacen caminando a los que llevan el día entero.</p>
+    <div class="pas" id="pas"></div>
+    <p class="note">Distancias aproximadas en auto desde Santa Rosa de Calamuchita, de planificadores de rutas. Las del río y las caminatas son desde el complejo.</p>
+  </div>
+</section>
 <section class="band" id="promos">
   <div class="in">
     <div class="kick" style="color:#f0c2b0">Promos de verano</div>
@@ -414,5 +502,45 @@ function msg(){
   pickWa.href=wa(`Hola! Quiero consultar por la ${c.n} (${c.t}) del ${sel.a} al ${sel.b} de ${m} de ${Y}, ${n} ${n===1?'noche':'noches'}.`);
 }
 draw();
+
+/* elegí tu casita */
+const DET=[
+ {n:'Casita 1',c:'Hasta 4 personas · cocina a gas',l:['Pared de ladrillo blanco a la vista','Dormitorio con mucha luz natural','Aire acondicionado'],f:['Dormitorio','Cocina']},
+ {n:'Casita 2',c:'Hasta 4 personas · horno y anafe eléctrico',l:['Galería con sillón de madera mirando al parque','Farol de hierro y placard rústico','Puerta de madera con el número 2'],f:['Galería','Dormitorio']},
+ {n:'Casita 3',c:'Hasta 2 personas · cocina a gas',l:['La distinta del complejo','Detalles a confirmar con las fotos'],f:['Exterior','Dormitorio']},
+ {n:'Casita 4',c:'Hasta 2 personas · horno y anafe eléctrico',l:['Estilo cabaña: bloque y techo de madera a la vista','Ventanas con postigos','Rodeada de verde'],f:['Techo con vigas','Ventanas']},
+ {n:'Casita 5',c:'Hasta 2 personas · horno y anafe eléctrico',l:['Techo de madera con vigas','Kitchenette con revestimiento de ladrillo','En contacto directo con la vegetación'],f:['Techo con vigas','Dormitorio']}];
+document.getElementById('cas').innerHTML=DET.map((c,i)=>`<article><div class="media"><div class="v">Video de la ${c.n}: falta</div><div>Foto: ${c.f[0]}</div><div>Foto: ${c.f[1]}</div></div>
+<div><h3>${c.n}</h3><div class="cap">${c.c} · ${i<2?'$80.000':'$60.000'} por noche</div><ul>${c.l.map(x=>`<li>${x}</li>`).join('')}</ul>
+<div class="acts"><button type="button" class="bt" data-r="${i}">Ver fechas libres</button><a class="bt gh" href="${wa(`Hola! Quiero consultar por la ${c.n}.`)}">Consultar</a></div></div></article>`).join('');
+document.getElementById('cas').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;
+  const i=+b.dataset.r;sel=null;draw();const h=street.children[i];h.classList.add('hi');
+  pickTx.textContent=`${CAS[i].n}: tocá la noche de llegada en sus ventanas.`;
+  h.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center',inline:'center'})};
+
+/* camino al río: el video avanza con el scroll */
+const rio=document.getElementById('rio'),rv=document.getElementById('rv'),rcu=document.getElementById('rcu'),sfill=document.getElementById('sfill'),stl=[...document.querySelectorAll('#steps li')];
+function rioFrame(){
+  const r=rio.getBoundingClientRect(),q=cl(-r.top/(r.height-innerHeight),0,1);
+  if(rv.duration)rv.currentTime=q*rv.duration;
+  const k=Math.min(4,Math.floor(q*5));
+  rcu.textContent=q>.97?'Llegaste al río':'Cuadra '+Math.min(5,Math.floor(q*5.2))+' de 5';
+  stl.forEach((li,j)=>li.classList.toggle('on',j<=k));
+  sfill.style.height=(q*100*.92)+'%';
+}
+addEventListener('scroll',()=>requestAnimationFrame(rioFrame),{passive:true});rioFrame();
+
+/* paseos */
+const PAS=[
+ {n:'El río y sus balnearios',w:'Santa Rosa de Calamuchita',d:'Agua clara, playitas y sombra. El plan de todos los días.',k:0,t:'5 cuadras a pie'},
+ {n:'Calicanto y el bosque nativo',w:'Junto al río, en Santa Rosa',d:'Caminata tranquila entre árboles nativos, a la orilla del río.',k:1,t:'en Santa Rosa'},
+ {n:'Reserva Natural La Cascada',w:'Al pie de las sierras',d:'Sendero corto hasta una cascada, muy cerca de la zona urbana.',k:2,t:'en Santa Rosa'},
+ {n:'Cerro Vía Crucis',w:'Sobre la Ruta Provincial 5',d:'Sendero autoguiado con vista a todo el valle de Calamuchita.',k:2,t:'en Santa Rosa'},
+ {n:'Villa General Belgrano',w:'Pueblo de estilo centroeuropeo',d:'Chocolates, cervecerías, alfajores y la Fiesta de la Cerveza en octubre.',k:11,t:'unos 11 km'},
+ {n:'Los Reartes',w:'Pueblo histórico',d:'Calles de tierra, capilla antigua y otro río para pasar la tarde.',k:11,t:'unos 11 a 16 km'},
+ {n:'Embalse',w:'El lago más grande de Córdoba',d:'Playas, paseos en lancha y deportes náuticos.',k:20,t:'unos 20 km'},
+ {n:'Yacanto de Calamuchita',w:'Bosque y sierras altas',d:'Pinares, arroyos y punto de partida para excursiones al Champaquí.',k:27,t:'unos 27 km'},
+ {n:'La Cumbrecita',w:'Pueblo peatonal en el bosque',d:'Se recorre a pie entre cascadas y arroyos. Ideal para un día entero.',k:40,t:'día entero'}];
+document.getElementById('pas').innerHTML=PAS.map(x=>`<article><div><h3>${x.n}</h3><div class="w">${x.w}</div></div><p>${x.d}</p><div class="km" style="--k:${Math.max(3,x.k/40*100)}%"><i></i><small>${x.t}</small></div></article>`).join('');
 }
 </script>
