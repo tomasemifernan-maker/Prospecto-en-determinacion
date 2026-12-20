@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casitas Ayllu</title>
+<meta name="claude:search" content="Sitio web de un complejo de cinco casitas en las sierras, con portada cinematográfica que se revela al deslizar, fotos reales, sección de videos y un plano de ocupación dibujado como lámina de arquitectura. El visitante ve qué noches están libres, calcula el precio con las promos y manda la consulta por WhatsApp. Estilo nocturno, cálido y rústico, con tipografía serif elegante.">
+<meta name="description" content="Casitas Ayllu: cinco casitas rústicas en Santa Mónica, Santa Rosa de Calamuchita, Córdoba. Río a 5 cuadras, vista a las sierras, parque y asadores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#1F1613;--night2:#2A1E19;--cream:#F6EFE6;--muted:rgba(246,239,230,.72);
+  --rust:#A8442A;--rust2:#C25A3B;--vino:#5C1C2E;--wood:#9A5A2E;--leaf:#4D6B3A;
+  --paper:#EFE5D3;--paper2:#E6D9C2;--glow:#F3C46B;
+  --serif:"Cormorant Garamond",Garamond,"Times New Roman",serif;
+  --sans:Jost,"Helvetica Neue",Arial,sans-serif;
+  --gut:max(5vw,16px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--night);color:var(--cream);font:300 17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.05;margin:0}
+h2{font-size:clamp(42px,6.4vw,92px);letter-spacing:-.01em}
+h3{font-size:clamp(28px,3.2vw,40px);font-weight:400}
+p{margin:0 0 1em;max-width:62ch}
+.band{padding:clamp(80px,12vw,170px) var(--gut);position:relative;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.kick{font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,26px);color:var(--rust2);margin-bottom:18px;display:block}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;border:1px solid var(--cream);border-radius:999px;text-decoration:none;font:400 15px/1 var(--sans);letter-spacing:.02em;color:var(--cream);background:transparent;cursor:pointer;transition:background .3s,color .3s}
+.btn:hover{background:var(--cream);color:var(--night)}
+.btn.fill{background:var(--rust);border-color:var(--rust)}
+.btn.fill:hover{background:var(--rust2);border-color:var(--rust2);color:var(--cream)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+
+/* ---------- Intro cinematográfica ---------- */
+#intro{height:270svh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#0d0907}
+.bg{position:absolute;inset:-6%;will-change:transform}
+.bg img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;animation:kb 28s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+.shade{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,rgba(13,9,7,.25),rgba(13,9,7,.9) 75%),linear-gradient(180deg,rgba(13,9,7,.55),rgba(13,9,7,.1) 40%,rgba(31,22,19,1));will-change:opacity}
+.dark{position:absolute;inset:0;background:#0d0907;will-change:opacity}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bar{position:absolute;left:0;right:0;height:11vh;background:#000;will-change:transform;z-index:3}
+.bar.t{top:0}.bar.b{bottom:0}
+.name{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:2;will-change:transform,opacity}
+.name small{display:block;font:300 clamp(20px,2.6vw,34px)/1 var(--serif);font-style:italic;letter-spacing:.08em;color:var(--muted);margin-bottom:.2em}
+.name span{display:block;font:300 clamp(84px,17vw,250px)/.9 var(--serif);letter-spacing:-.015em;text-shadow:0 4px 60px rgba(0,0,0,.6)}
+.after{position:absolute;left:var(--gut);right:var(--gut);bottom:14vh;z-index:2;opacity:0;will-change:transform,opacity;max-width:1240px;margin:0 auto}
+.after img{width:68px;height:68px;margin-bottom:22px}
+.after h1{font-size:clamp(44px,6.6vw,96px)}
+.after p{color:var(--muted);margin:18px 0 26px;font-size:clamp(16px,1.4vw,19px)}
+.after .row{display:flex;gap:12px;flex-wrap:wrap}
+.cue{position:absolute;left:50%;bottom:calc(11vh + 22px);transform:translateX(-50%);z-index:4;display:grid;justify-items:center;gap:10px;font:400 13px/1 var(--sans);letter-spacing:.06em;color:var(--muted);will-change:opacity}
+.cue i{width:1px;height:46px;background:linear-gradient(var(--cream),transparent);animation:cue 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ---------- Navegación ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px var(--gut);background:rgba(31,22,19,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(246,239,230,.08);transform:translateY(-110%);transition:transform .5s ease}
+nav.on{transform:none}
+nav .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 24px/1 var(--serif)}
+nav .logo img{width:36px;height:36px}
+nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{text-decoration:none;font-size:15px;color:var(--muted);padding:12px 0;display:block}
+nav ul a:hover{color:var(--cream)}
+nav .btn{min-height:42px;padding:10px 18px}
+@media(max-width:900px){nav ul{display:none}nav .btn{margin-left:auto}}
+
+/* ---------- Parallax ---------- */
+.frame{position:relative;overflow:hidden;background:var(--night2)}
+.frame>img,.frame>.ph{position:absolute;left:0;right:0;top:-12%;height:124%;width:100%;object-fit:cover;will-change:transform}
+.drift{position:absolute;white-space:nowrap;font:300 clamp(120px,22vw,340px)/1 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(246,239,230,.09);pointer-events:none;will-change:transform;user-select:none}
+.rv{transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.js .rv:not(.in){opacity:0;transform:translateY(40px)}
+
+/* ---------- Casona ---------- */
+#casona .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);align-items:center}
+#casona .frame{aspect-ratio:4/5;border-radius:2px}
+#casona .lead{font:300 clamp(26px,2.8vw,38px)/1.25 var(--serif);margin:28px 0}
+#casona .facts{display:flex;flex-wrap:wrap;gap:16px 44px;margin-top:40px;padding-top:28px;border-top:1px solid rgba(246,239,230,.15)}
+#casona .facts b{display:block;font:300 clamp(40px,4vw,56px)/1 var(--serif);color:var(--rust2)}
+#casona .facts span{font-size:15px;color:var(--muted)}
+@media(max-width:820px){#casona .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Faltantes (fotos o videos pendientes) ---------- */
+.ph{display:grid;place-content:center;text-align:center;padding:24px;background:repeating-linear-gradient(135deg,rgba(246,239,230,.035) 0 2px,transparent 2px 14px),var(--night2);border:1px dashed rgba(246,239,230,.28);color:var(--muted);font-size:15px;line-height:1.4}
+.ph svg{width:64px;height:44px;margin:0 auto 12px;stroke:var(--rust2);fill:none;stroke-width:1.4}
+.ph b{display:block;color:var(--cream);font:400 20px/1.2 var(--serif);margin-bottom:4px}
+
+/* ---------- Casitas ---------- */
+#casitas{background:var(--night)}
+#casitas header{margin-bottom:clamp(48px,7vw,100px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+@media(max-width:820px){#casitas header{grid-template-columns:minmax(0,1fr)}}
+.casita{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center;padding:clamp(40px,6vw,80px) 0;border-top:1px solid rgba(246,239,230,.12)}
+.casita:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.casita:nth-child(even) .frame{order:2}
+.casita .frame{aspect-ratio:3/2}
+.casita .num{font:300 clamp(110px,14vw,200px)/.8 var(--serif);color:var(--rust);display:block;margin-bottom:12px}
+.casita .meta{color:var(--rust2);font-size:15px;margin:12px 0 18px;letter-spacing:.02em}
+.casita ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:6px}
+.casita li{padding-left:18px;position:relative;color:var(--muted)}
+.casita li:before{content:"";position:absolute;left:0;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--rust)}
+.casita .price{font:300 34px/1 var(--serif);margin-bottom:22px}
+.casita .price small{font:300 15px var(--sans);color:var(--muted)}
+@media(max-width:820px){.casita,.casita:nth-child(even){grid-template-columns:minmax(0,1fr)}.casita:nth-child(even) .frame{order:0}}
+
+/* ---------- Lugar ---------- */
+#lugar{background:linear-gradient(180deg,var(--night),#16100d)}
+#lugar .drift{top:8%;left:0}
+#lugar .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:clamp(40px,6vw,90px)}
+#lugar .a{grid-column:1/8;aspect-ratio:7/6}
+#lugar .b{grid-column:8/13;aspect-ratio:3/4;margin-top:22%}
+#lugar .c{grid-column:2/7;aspect-ratio:4/5;margin-top:-12%}
+#lugar .d{grid-column:7/12;aspect-ratio:4/3}
+#lugar figcaption{font:italic 300 18px/1.3 var(--serif);color:var(--muted);margin-top:10px}
+#lugar figure{margin:0}
+.near{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px;margin-top:clamp(60px,8vw,120px);padding-top:36px;border-top:1px solid rgba(246,239,230,.14)}
+.near b{display:block;font:300 clamp(38px,4vw,52px)/1 var(--serif);color:var(--cream)}
+.near span{color:var(--muted);font-size:15px}
+.amen{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;padding:0;list-style:none}
+.amen li{border:1px solid rgba(246,239,230,.22);border-radius:999px;padding:9px 18px;font-size:15px;color:var(--muted)}
+@media(max-width:720px){#lugar .a,#lugar .b,#lugar .c,#lugar .d{grid-column:1/-1;margin-top:0}}
+
+/* ---------- Videos ---------- */
+#videos{background:#0f0b09}
+#videos header{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.ctrl{display:flex;gap:10px}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(246,239,230,.4);background:none;color:var(--cream);font-size:20px;cursor:pointer}
+.ctrl button:hover{background:var(--cream);color:var(--night)}
+.reel{display:flex;gap:clamp(14px,2vw,26px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-width:thin}
+.vid{flex:0 0 min(78vw,620px);scroll-snap-align:start;margin:0}
+.vid .scr{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border-radius:2px}
+.vid .scr img,.vid .scr video{width:100%;height:100%;object-fit:cover}
+.vid .scr img{filter:brightness(.55) saturate(.9)}
+.vid .scr .ph{position:absolute;inset:0}
+.vid .tag{position:absolute;left:14px;top:14px;background:rgba(13,9,7,.75);border:1px solid rgba(246,239,230,.25);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--cream)}
+.vid .play{position:absolute;inset:0;display:grid;place-items:center}
+.vid .play i{width:74px;height:74px;border-radius:50%;border:1px solid rgba(246,239,230,.7);display:grid;place-items:center}
+.vid .play i:after{content:"";border-left:18px solid var(--cream);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.vid figcaption{padding-top:14px}
+.vid figcaption b{font:400 24px/1.2 var(--serif);display:block}
+.vid figcaption span{color:var(--muted);font-size:15px}
+
+/* ---------- Ocupación: lámina de arquitectura ---------- */
+#ocupacion{background:
+  linear-gradient(rgba(92,28,46,.07) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(90deg,rgba(92,28,46,.07) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(rgba(92,28,46,.12) 1px,transparent 1px) 0 0/120px 120px,
+  linear-gradient(90deg,rgba(92,28,46,.12) 1px,transparent 1px) 0 0/120px 120px,
+  var(--paper);color:var(--vino);color-scheme:light}
+#ocupacion .sheet{border:1.5px solid var(--vino);padding:clamp(18px,3vw,40px);position:relative;background:rgba(239,229,211,.6)}
+#ocupacion .sheet:before{content:"";position:absolute;inset:6px;border:.5px solid rgba(92,28,46,.45);pointer-events:none}
+#ocupacion h2{color:var(--vino)}
+#ocupacion .kick{color:var(--rust)}
+.lam-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:30px}
+.cartouche{border:1px solid var(--vino);font-size:14px;display:grid;grid-template-columns:auto auto;min-width:240px}
+.cartouche div{padding:7px 12px;border-bottom:1px solid rgba(92,28,46,.35)}
+.cartouche div:nth-child(odd){border-right:1px solid rgba(92,28,46,.35);color:rgba(92,28,46,.7)}
+.cartouche div:nth-last-child(-n+2){border-bottom:0}
+@media(max-width:760px){.lam-head{grid-template-columns:minmax(0,1fr)}}
+.night{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px;margin:6px 0 8px;max-width:640px}.night strong{text-align:center}
+.night button,.cal-nav button{min-width:44px;height:44px;border:1px solid var(--vino);background:transparent;color:var(--vino);border-radius:2px;font:400 18px var(--sans);cursor:pointer;padding:0 12px}
+.night button:hover,.cal-nav button:hover{background:var(--vino);color:var(--paper)}
+.night strong{font:400 clamp(24px,2.6vw,34px)/1.1 var(--serif)}
+.free{font:300 clamp(18px,1.6vw,21px)/1.3 var(--sans)}
+.free b{font:400 clamp(44px,5vw,64px)/1 var(--serif);color:var(--rust);vertical-align:-.12em;margin-right:4px}
+#fachada{width:100%;height:auto;display:block;margin-top:10px}
+.labels{display:grid;grid-template-columns:20fr 20fr 15fr 15fr 15fr;gap:2.5%;padding:0 2.5%;margin-top:6px;text-align:center;font-size:14px;line-height:1.25}
+.labels b{display:block;font:500 15px var(--sans)}@media(max-width:600px){.labels{font-size:13px}.labels b{font-size:13px}}
+.labels .ocu{color:var(--vino)}.labels .lib{color:var(--rust)}
+.cal{margin-top:44px;border-top:1px solid rgba(92,28,46,.35);padding-top:28px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cal-nav h3{font-size:clamp(24px,2.4vw,32px);color:var(--vino)}
+.cal-nav div{display:flex;gap:8px}
+.plan{overflow-x:auto;padding-bottom:10px}
+.pgrid{display:grid;grid-auto-flow:row;gap:6px 4px;width:max-content}
+.pgrid .lbl{position:sticky;left:0;background:var(--paper);padding-right:10px;font:500 14px/34px var(--sans);white-space:nowrap;z-index:1}
+.pgrid .hd{font-size:13px;text-align:center;line-height:1.1;color:rgba(92,28,46,.75);padding-bottom:4px}
+.pgrid .hd.we{color:var(--rust)}
+.pgrid .hd b{display:block;font-weight:500;color:var(--vino);font-size:14px}
+.pgrid .hd.sel b{color:var(--rust)}
+.cell{width:34px;height:40px;border:1.2px solid var(--vino);border-radius:17px 17px 2px 2px;background:transparent;cursor:pointer;padding:0;position:relative}
+.cell.o{background:var(--vino)}
+.cell.o:after{content:"";position:absolute;left:50%;top:9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--glow)}
+.cell.we:not(.o){background:rgba(168,68,42,.08)}
+.cell.sel{outline:2px solid var(--rust);outline-offset:2px}
+.cell.pick{background:var(--rust);border-color:var(--rust)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px;font-size:14px;align-items:center}
+.legend i{display:inline-block;width:16px;height:20px;border:1.2px solid var(--vino);border-radius:8px 8px 1px 1px;vertical-align:-5px;margin-right:8px}
+.legend .lo{background:var(--vino)}.legend .lp{background:var(--rust);border-color:var(--rust)}
+.note{font-size:14px;color:rgba(92,28,46,.8);margin-top:18px}
+#ocupacion details{margin-top:14px;font-size:15px}
+#ocupacion summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#ocupacion textarea{width:100%;min-height:120px;font:15px/1.4 ui-monospace,Menlo,monospace;background:#fbf7ef;color:#2a1d18;border:1px solid var(--vino);padding:10px;border-radius:2px}
+#ocupacion .btn{border-color:var(--vino);color:var(--vino);margin-top:10px}
+#ocupacion .btn:hover{background:var(--vino);color:var(--paper)}
+
+/* ---------- Reservar ---------- */
+#reservar{background:radial-gradient(90% 70% at 80% 20%,rgba(168,68,42,.22),transparent 60%),var(--night)}
+#reservar .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,90px);align-items:start}
+@media(max-width:860px){#reservar .wrap{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+form .full{grid-column:1/-1}
+label{display:grid;gap:8px;font-size:15px;color:var(--muted)}
+input,select{font:400 16px var(--sans);min-height:50px;padding:10px 14px;background:rgba(246,239,230,.05);color:var(--cream);border:1px solid rgba(246,239,230,.3);border-radius:2px;width:100%}
+select option{background:var(--night)}
+input::-webkit-calendar-picker-indicator{filter:invert(.9)}
+.quote{grid-column:1/-1;border:1px solid rgba(246,239,230,.2);padding:22px;display:grid;gap:8px;background:rgba(13,9,7,.35)}
+.quote .tot{font:300 clamp(38px,4vw,52px)/1 var(--serif)}
+.quote .ln{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:15px}
+.quote .warn{color:var(--glow);font-size:15px}
+.promos{display:grid;gap:18px;margin:30px 0}
+.promos div{border-left:1px solid var(--rust);padding-left:18px}
+.promos b{font:400 28px/1.1 var(--serif);display:block}
+.promos span{color:var(--muted);font-size:15px}
+
+/* ---------- Redes ---------- */
+#redes{background:#16100d}
+.social{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2vw,26px);margin-top:50px}
+@media(max-width:900px){.social{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid rgba(246,239,230,.16);padding:26px;display:flex;flex-direction:column;gap:14px;text-decoration:none;transition:border-color .3s,background .3s}
+a.card:hover{border-color:var(--rust2);background:rgba(168,68,42,.08)}
+.card h3{font-size:30px}
+.card p{color:var(--muted);font-size:15px;margin:0}
+.card .go{margin-top:auto;font-size:15px;color:var(--rust2)}
+.mos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mos img{aspect-ratio:1;object-fit:cover;width:100%}
+.ico{width:34px;height:34px;stroke:var(--cream);fill:none;stroke-width:1.5}
+
+footer{padding:70px var(--gut) 110px;border-top:1px solid rgba(246,239,230,.1);background:var(--night)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:30px 60px;align-items:flex-start;justify-content:space-between}
+footer .brand{display:flex;gap:16px;align-items:center;font:300 34px/1 var(--serif)}
+footer .brand img{width:58px;height:58px}
+footer p{color:var(--muted);font-size:15px;margin:0 0 6px}
+
+.wa{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;background:#1f8f4e;color:#fff;text-decoration:none;border-radius:999px;padding:0 20px 0 14px;height:56px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:500 15px var(--sans);transform:translateY(140%);transition:transform .5s ease}
+.wa.on{transform:none}
+.wa svg{width:28px;height:28px;fill:#fff}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  #intro{height:auto}
+  .stage{position:relative;height:100svh}
+  .bg img,.cue i{animation:none}
+  .name{opacity:0}.after{opacity:1}.dark{opacity:0}.bar{display:none}
+  .js .rv:not(.in){opacity:1;transform:none}
+  nav{transform:none}.wa{transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav" aria-label="Secciones">
+  <a class="logo" href="#intro"><img src="img/logo.svg" alt="">Casitas Ayllu</a>
+  <ul>
+    <li><a href="#casona">La casona</a></li>
+    <li><a href="#casitas">Las casitas</a></li>
+    <li><a href="#lugar">El lugar</a></li>
+    <li><a href="#videos">Videos</a></li>
+    <li><a href="#ocupacion">Ocupación</a></li>
+  </ul>
+  <a class="btn fill" href="#reservar">Reservar</a>
+</nav>
+
+<!-- 1. Apertura: solo el nombre -->
+<section id="intro" aria-label="Casitas Ayllu">
+  <div class="stage">
+    <div class="bg" id="bg"><img src="img/arbol-noche.jpg" alt="El árbol grande del parque con guirnaldas encendidas de noche" fetchpriority="high"></div>
+    <div class="shade" id="shade"></div>
+    <div class="dark" id="dark"></div>
+    <div class="grain"></div>
+    <div class="bar t" id="barT"></div><div class="bar b" id="barB"></div>
+    <div class="name" id="name"><small>casitas</small><span>Ayllu</span></div>
+    <div class="after" id="after">
+      <img src="img/logo.svg" alt="Logo de Casitas Ayllu">
+      <h1>Tu lugar para relajarte y disfrutar</h1>
+      <p>Cinco casitas rústicas en Santa Mónica, Santa Rosa de Calamuchita. Río a cinco cuadras, sierras de frente y noches bajo las guirnaldas.</p>
+      <div class="row"><a class="btn fill" href="#reservar">Consultar fechas</a><a class="btn" href="#casitas">Conocer las casitas</a></div>
+    </div>
+    <div class="cue" id="cue"><span>Deslizá</span><i></i></div>
+  </div>
+</section>
+
+<!-- 2. La casona -->
+<section class="band" id="casona">
+  <div class="wrap">
+    <div class="frame rv"><img data-par=".12" src="img/pergola-vertical.jpg" alt="Pérgola de madera con sillones y el asador de ladrillo con su cartel" loading="lazy"></div>
+    <div class="rv">
+      <span class="kick">La casona</span>
+      <h2>Una casa con historia, hecha casitas</h2>
+      <p class="lead">La casona fue de una mujer llegada de Inglaterra, que tenía su sala de té y una biblioteca. La remodelamos en familia para convertirla en cinco casitas, cada una con su carácter.</p>
+      <p style="color:var(--muted)">Nos atiende su dueño, hotelero desde los veinte años, que vive en la casa de arriba. Madera, ladrillo, vigas a la vista y un parque grande para que el descanso sea lo único que tengas que hacer.</p>
+      <div class="facts">
+        <div><b>5</b><span>casitas</span></div>
+        <div><b>2 a 4</b><span>personas por casita</span></div>
+        <div><b>5 cuadras</b><span>hasta el río</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Las casitas -->
+<section class="band" id="casitas">
+  <div class="wrap">
+    <header class="rv">
+      <div><span class="kick">Las casitas</span><h2>Cinco casitas, cinco personalidades</h2></div>
+      <p style="color:var(--muted)">Todas tienen aire acondicionado frío y calor, heladera, cocina equipada con vajilla, ropa de cama, Smart TV y agua caliente. Y todas tienen verde alrededor.</p>
+    </header>
+    <div id="lista"></div>
+  </div>
+</section>
+
+<!-- 4. El lugar -->
+<section class="band" id="lugar">
+  <div class="drift" data-drift="-.25" aria-hidden="true">Santa Mónica · Calamuchita · Santa Mónica</div>
+  <div class="wrap" style="position:relative">
+    <div class="rv"><span class="kick">El lugar</span><h2>Sierras, río y noches largas</h2></div>
+    <div class="grid">
+      <figure class="a rv"><div class="frame" style="height:100%"><img data-par=".14" src="img/pergola.jpg" alt="Pérgola de madera con sillones sobre piedra y asador de ladrillo" loading="lazy"></div><figcaption>La pérgola y el asador, para las tardes largas.</figcaption></figure>
+      <figure class="b rv"><div class="frame" style="height:100%"><img data-par=".18" src="img/arbol-noche.jpg" alt="Mesa larga de madera bajo el árbol con guirnaldas" loading="lazy"></div><figcaption>La mesa bajo el árbol, cuando se prenden las guirnaldas.</figcaption></figure>
+      <figure class="c rv"><div class="frame" style="height:100%"><img data-par=".12" src="img/casita-roja.jpg" alt="Casita roja con pérgola, farol de mimbre y sillones de madera" loading="lazy"></div><figcaption>Galerías con sillones de madera mirando al verde.</figcaption></figure>
+      <figure class="d rv"><div class="frame" style="height:100%"><div class="ph" data-par=".1"><svg viewBox="0 0 64 44"><path d="M2 40 L20 14 L30 26 L42 8 L62 40 Z"/><path d="M2 34 C14 30 22 38 34 33 S54 30 62 34"/></svg><b>Falta foto: el río</b>El río a cinco cuadras, con el Calicanto y el bosque nativo.</div></div><figcaption>El río, a cinco cuadras caminando.</figcaption></figure>
+    </div>
+    <div class="near rv">
+      <div><b>5 cuadras</b><span>río para meterse, con el Calicanto y bosque nativo</span></div>
+      <div><b>5 cuadras</b><span>comercios para lo de todos los días</span></div>
+      <div><b>De frente</b><span>la vista a las sierras de Calamuchita</span></div>
+    </div>
+    <ul class="amen rv">
+      <li>Aire frío y calor</li><li>Cocina equipada con vajilla</li><li>Ropa de cama</li><li>Smart TV</li><li>Heladera</li><li>Parque y asadores</li><li>Mesa larga con guirnaldas</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5. Videos -->
+<section class="band" id="videos">
+  <div class="wrap">
+    <header class="rv">
+      <div><span class="kick">Videos</span><h2>Recorré las casitas</h2></div>
+      <div class="ctrl"><button type="button" id="vPrev" aria-label="Video anterior">‹</button><button type="button" id="vNext" aria-label="Video siguiente">›</button></div>
+    </header>
+    <div class="reel" id="reel" tabindex="0" aria-label="Videos de las casitas y del lugar"></div>
+  </div>
+</section>
+
+<!-- 6. Ocupación -->
+<section class="band" id="ocupacion">
+  <div class="wrap">
+    <div class="sheet">
+      <div class="lam-head">
+        <div><span class="kick">Ocupación</span><h2>¿Hay lugar esa noche?</h2></div>
+        <div class="cartouche" aria-label="Datos de la lámina">
+          <div>Lámina</div><div>Fachada de la casona</div>
+          <div>Lugar</div><div>Fader y Ojeda, Santa Mónica</div>
+          <div>Datos</div><div id="fuente">de ejemplo</div>
+        </div>
+      </div>
+      <div class="night">
+        <button type="button" id="nPrev" aria-label="Noche anterior">‹</button>
+        <strong id="nLabel">Esta noche</strong>
+        <button type="button" id="nNext" aria-label="Noche siguiente">›</button>
+      </div>
+      <p class="free" id="nFree"></p>
+      <svg id="fachada" viewBox="0 0 1000 330" role="img" aria-label="Fachada de las cinco casitas: las ventanas encendidas son casitas ocupadas"></svg>
+      <div class="labels" id="labels"></div>
+
+      <div class="cal">
+        <div class="cal-nav">
+          <h3 id="calTit">Las próximas cuatro semanas</h3>
+          <div><button type="button" id="cPrev" aria-label="Dos semanas antes">‹ Antes</button><button type="button" id="cNext" aria-label="Dos semanas después">Después ›</button></div>
+        </div>
+        <div class="plan"><div class="pgrid" id="pgrid"></div></div>
+        <div class="legend"><span><i></i>Libre</span><span><i class="lo"></i>Ocupada</span><span><i class="lp"></i>Tu elección</span><span>Tocá una noche libre para elegir la entrada y otra para la salida.</span></div>
+        <p class="note" id="nota">Datos de ejemplo. Cuando se publique la planilla de reservas, esta lámina se pinta sola con las noches reales.</p>
+        <details>
+          <summary>Probar con la planilla de reservas</summary>
+          <p>Pegá las filas de la planilla con casita, entrada y salida, separadas por coma. Por ejemplo: <em>2, 10/01/2027, 14/01/2027</em></p>
+          <textarea id="csv" aria-label="Filas de la planilla"></textarea>
+          <button type="button" class="btn" id="csvGo">Usar estas reservas</button>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Reservar -->
+<section class="band" id="reservar">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kick">Reservar</span>
+      <h2>Consultá tus fechas</h2>
+      <p style="color:var(--muted);margin-top:22px">Elegí casita y fechas: te calculamos el precio con la promo y te armamos el mensaje de WhatsApp listo para mandar. Te respondemos nosotros, en persona.</p>
+      <div class="promos">
+        <div><b>7 × 6</b><span>Quedate 7 noches y pagá solo 6.</span></div>
+        <div><b>10% menos</b><span>Con más de 3 noches.</span></div>
+        <div><b>$80.000 · $60.000</b><span>La noche en casita para 4 y en casita para 2, temporada 2026-27.</span></div>
+      </div>
+    </div>
+    <form id="form" class="rv" novalidate>
+      <label class="full">Casita
+        <select id="fCasita"></select>
+      </label>
+      <label>Entrada<input type="date" id="fIn"></label>
+      <label>Salida<input type="date" id="fOut"></label>
+      <label>Personas<input type="number" id="fPax" min="1" max="4" value="2" inputmode="numeric"></label>
+      <label>Tu nombre<input type="text" id="fName" autocomplete="given-name" placeholder="Nombre"></label>
+      <div class="quote" id="quote" aria-live="polite"></div>
+      <a class="btn fill full" id="fSend" href="#" style="justify-content:center">Enviar consulta por WhatsApp</a>
+      <p class="full" style="color:var(--muted);font-size:15px;margin:0">O escribinos directo al <strong style="color:var(--cream)">354 651 3006</strong>.</p>
+    </form>
+  </div>
+</section>
+
+<!-- 8. Redes -->
+<section class="band" id="redes">
+  <div class="wrap">
+    <div class="rv"><span class="kick">Seguinos</span><h2>Estamos cerca, también en el celular</h2></div>
+    <div class="social">
+      <a class="card rv" id="igCard" href="https://www.instagram.com/casitasayllu" target="_blank" rel="noopener">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>
+        <h3>@casitasayllu</h3>
+        <div class="mos"><img src="img/arbol-noche.jpg" alt="" loading="lazy"><img src="img/casita-roja.jpg" alt="" loading="lazy"><img src="img/dormitorio.jpg" alt="" loading="lazy"></div>
+        <p>Fotos, novedades y promos de cada temporada.</p>
+        <span class="go">Ver Instagram →</span>
+      </a>
+      <a class="card rv" id="fbCard" href="https://www.facebook.com/search/top?q=Casitas%20Ayllu" target="_blank" rel="noopener">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15.5 8H14a1.5 1.5 0 0 0-1.5 1.5V21M10 13h5"/></svg>
+        <h3>Facebook</h3>
+        <p>Novedades y fotos de la temporada.</p>
+        <span class="go">Ver Facebook →</span>
+      </a>
+      <a class="card rv" id="waCard" href="#" target="_blank" rel="noopener">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>
+        <h3>WhatsApp</h3>
+        <p>354 651 3006. Consultas, reservas y cómo llegar.</p>
+        <span class="go">Escribinos →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><img src="img/logo.svg" alt="">Casitas Ayllu</div>
+    <div>
+      <p>Fader y Ojeda, Santa Mónica</p>
+      <p>Santa Rosa de Calamuchita, Córdoba</p>
+      <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Fader%20y%20Ojeda%2C%20Santa%20M%C3%B3nica%2C%20Santa%20Rosa%20de%20Calamuchita%2C%20C%C3%B3rdoba" target="_blank" rel="noopener">Cómo llegar en Google Maps</a></p>
+    </div>
+    <div>
+      <p>WhatsApp 354 651 3006</p>
+      <p><a href="https://www.instagram.com/casitasayllu" target="_blank" rel="noopener">Instagram @casitasayllu</a></p>
+    </div>
+  </div>
+</footer>
+
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+  WhatsApp
+</a>
+
+<script>
+{
+/* ======== Configuración: lo que se cambia sin tocar el diseño ======== */
+const CONFIG = {
+  whatsapp: '5493546513006',                       // 354 651 3006 en formato internacional
+  instagram: 'https://www.instagram.com/casitasayllu',
+  facebook: '',                                    // link de la página de Facebook (pendiente)
+  planillaCSV: '',                                 // link "Publicar en la web" de Google Sheets, formato CSV
+  precio: { 4: 80000, 2: 60000 }
+};
+
+const CASITAS = [
+  {n:1, cap:4, cocina:'Cocina a gas', tit:'Luz y ladrillo',
+   txt:'Un dormitorio luminoso con pared de ladrillo blanco a la vista y ropero grande de madera. Para familias o dos parejas.',
+   items:['Hasta 4 personas','Pared de ladrillo a la vista','Ropero de madera'],
+   falta:'Falta foto de la Casita 1', pide:'El dormitorio con luz natural y la pared de ladrillo blanco.'},
+  {n:2, cap:4, cocina:'Horno y anafe eléctrico', tit:'La de la galería',
+   txt:'Tiene galería propia con sillón de madera mirando al parque, farol de hierro y vidrio, puerta de madera machimbrada y placard rústico.',
+   items:['Hasta 4 personas','Galería con vista al parque','Detalles de hierro y madera'],
+   falta:'Falta foto de la Casita 2', pide:'La galería con el sillón y el verde, y la puerta con el 2.'},
+  {n:3, cap:2, cocina:'Cocina a gas', tit:'La distinta',
+   txt:'La casita más diferente del complejo, pensada para dos.',
+   items:['Para 2 personas','Cocina a gas'],
+   falta:'Falta foto de la Casita 3', pide:'Un video o fotos para conocerla y describirla bien.'},
+  {n:4, cap:2, cocina:'Horno y anafe eléctrico', tit:'Cabaña para dos',
+   txt:'Estilo cabaña de montaña: paredes de bloque a la vista, techo de madera con vigas y ventanas con postigos. Gemela de la 5.',
+   items:['Para 2 personas','Techo de madera con vigas','Rodeada de verde'],
+   falta:'Falta foto de la Casita 4', pide:'El techo con vigas y las ventanas con postigos.'},
+  {n:5, cap:2, cocina:'Horno y anafe eléctrico', tit:'Entre la vegetación',
+   txt:'La más metida en el verde. Bloque a la vista, vigas de madera, kitchenette con revestimiento de ladrillo y ventanas con celosías.',
+   items:['Para 2 personas','Contacto directo con la vegetación','Ventanas con postigos y celosías'],
+   falta:'Falta foto de la Casita 5', pide:'La casita desde afuera, rodeada de verde, con luz de la tarde.'}
+];
+
+const VIDEOS = [
+  {t:'Las noches bajo el árbol', d:'La mesa larga y las guirnaldas encendidas.', src:'', poster:'img/arbol-noche.jpg'},
+  {t:'La pérgola y el asador', d:'Tarde de asado entre la madera y la piedra.', src:'', poster:'img/pergola.jpg'},
+  {t:'Recorrido por la Casita 2', d:'De la galería al dormitorio.', src:'', poster:''},
+  {t:'Recorrido por la Casita 5', d:'La cabaña entre la vegetación.', src:'', poster:''},
+  {t:'Camino al río', d:'Las cinco cuadras hasta el agua.', src:'', poster:''},
+  {t:'Atardecer en las sierras', d:'La vista desde el parque.', src:'', poster:''}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => '$' + Math.round(v).toLocaleString('es-AR');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add('js');
+
+/* ======== WhatsApp ======== */
+const waLink = msg => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg);
+$('wa').href = waLink('Hola! Quería hacer una consulta sobre Casitas Ayllu.');
+$('waCard').href = $('wa').href;
+$('igCard').href = CONFIG.instagram;
+if (CONFIG.facebook) $('fbCard').href = CONFIG.facebook;
+
+/* ======== Casitas ======== */
+const camSvg = '<svg viewBox="0 0 64 44"><rect x="4" y="10" width="56" height="30" rx="3"/><circle cx="32" cy="25" r="9"/><path d="M22 10l4-6h12l4 6"/></svg>';
+$('lista').innerHTML = CASITAS.map(c => `
+  <article class="casita rv" id="casita-${c.n}">
+    <div class="frame"><div class="ph" data-par=".1">${camSvg}<b>${esc(c.falta)}</b>${esc(c.pide)}</div></div>
+    <div>
+      <span class="num">${c.n}</span>
+      <h3>${esc(c.tit)}</h3>
+      <div class="meta">${c.cap === 4 ? 'Hasta 4 personas' : 'Para 2 personas'} · ${esc(c.cocina)}</div>
+      <p style="color:var(--muted)">${esc(c.txt)}</p>
+      <ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+      <div class="price">${money(CONFIG.precio[c.cap])} <small>la noche</small></div>
+      <a class="btn" href="${waLink(`Hola! Quería consultar por la Casita ${c.n}.`)}" target="_blank" rel="noopener">Consultar por la ${c.n}</a>
+    </div>
+  </article>`).join('');
+
+/* ======== Videos ======== */
+const lineSvg = '<svg viewBox="0 0 64 44"><rect x="4" y="6" width="56" height="32" rx="3"/><path d="M27 15l11 7-11 7z"/></svg>';
+$('reel').innerHTML = VIDEOS.map(v => `
+  <figure class="vid">
+    <div class="scr">${
+      v.src ? `<video src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline preload="none"></video>`
+      : v.poster ? `<img src="${esc(v.poster)}" alt="" loading="lazy"><div class="play"><i></i></div><span class="tag">Video pendiente</span>`
+      : `<div class="ph">${lineSvg}<b>Video pendiente</b>${esc(v.d)}</div>`
+    }</div>
+    <figcaption><b>${esc(v.t)}</b><span>${esc(v.d)}</span></figcaption>
+  </figure>`).join('');
+const reel = $('reel');
+const step = d => { const w = reel.firstElementChild.getBoundingClientRect().width + 20; reel.scrollBy({left: d * w, behavior: reduce ? 'auto' : 'smooth'}); };
+$('vPrev').onclick = () => step(-1); $('vNext').onclick = () => step(1);
+reel.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+
+/* ======== Fechas ======== */
+const day0 = new Date(); day0.setHours(0,0,0,0);
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const key = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const fromKey = s => { const [y,m,dd] = s.split('-').map(Number); return new Date(y, m-1, dd); };
+const parseFecha = s => {
+  s = s.trim(); let m;
+  if (m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)) return new Date(+m[1], m[2]-1, +m[3]);
+  if (m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/)) return new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2]-1, +m[1]);
+  return null;
+};
+const DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+const DIAS_L = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const nights = (a, b) => Math.round((b - a) / 864e5);
+
+/* ======== Reservas: de ejemplo hasta que esté la planilla ======== */
+const EJEMPLO = [[2,0,4],[1,2,3],[3,1,2],[3,5,3],[4,3,4],[5,9,5],[2,8,7],[1,11,6],[4,14,3],[3,13,4],[2,19,3],[5,21,7],[1,23,4],[4,26,5]];
+let ocupado = new Set();
+const cargar = filas => { ocupado = new Set(); for (const [c, a, b] of filas) for (let d = new Date(a); d < b; d = addD(d,1)) ocupado.add(c + '|' + key(d)); };
+const isO = (c, d) => ocupado.has(c + '|' + key(d));
+cargar(EJEMPLO.map(([c,s,n]) => [c, addD(day0,s), addD(day0,s+n)]));
+
+const leerCSV = txt => txt.split(/\r?\n/).map(l => l.split(/[,;\t]/).map(x => x.trim())).map(([c,a,b]) => [parseInt(String(c).replace(/\D/g,'')), a && parseFecha(a), b && parseFecha(b)]).filter(([c,a,b]) => c >= 1 && c <= 5 && a && b && b > a);
+const usarFilas = (filas, fuente, nota) => { cargar(filas); $('fuente').textContent = fuente; $('nota').textContent = nota; render(); };
+if (CONFIG.planillaCSV) fetch(CONFIG.planillaCSV).then(r => r.text()).then(t => usarFilas(leerCSV(t), 'planilla de reservas', 'Ocupación tomada de la planilla de reservas. Se actualiza sola cada pocos minutos.')).catch(() => {});
+$('csvGo').onclick = () => {
+  const f = leerCSV($('csv').value);
+  if (!f.length) { $('nota').textContent = 'No pude leer ninguna fila. Revisá que cada línea tenga casita, entrada y salida.'; return; }
+  usarFilas(f, 'planilla pegada', `Mostrando ${f.length} reservas de la planilla pegada.`);
+};
+
+/* ======== Lámina: fachada + planta de noches ======== */
+let sel = new Date(day0), win = new Date(day0), pick = null;
+const W = [200,200,150,150,150];
+function fachada() {
+  const ink = '#5C1C2E', rust = '#A8442A';
+  let x = 25, s = '';
+  s += `<defs><radialGradient id="gl"><stop offset="0" stop-color="#F3C46B" stop-opacity=".85"/><stop offset="1" stop-color="#F3C46B" stop-opacity="0"/></radialGradient>
+        <pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${ink}" stroke-width=".8" opacity=".35"/></pattern></defs>`;
+  s += `<path d="M0 120 L90 70 L160 95 L260 40 L370 88 L450 60 L560 105 L660 50 L760 92 L850 66 L1000 110" fill="none" stroke="${ink}" stroke-width="1" opacity=".3"/>`;
+  s += `<line x1="0" y1="292" x2="1000" y2="292" stroke="${ink}" stroke-width="2"/>`;
+  for (let i = 0; i < 40; i++) s += `<line x1="${i*25}" y1="292" x2="${i*25+12}" y2="304" stroke="${ink}" stroke-width=".8" opacity=".5"/>`;
+  CASITAS.forEach((c, i) => {
+    const w = W[i], h = c.cap === 4 ? 130 : 112, top = 292 - h, roof = c.n >= 4 ? 70 : 52, o = isO(c.n, sel);
+    const cx = x + w/2;
+    // cota superior
+    s += `<g stroke="${ink}" stroke-width=".8" opacity=".6"><line x1="${x}" y1="${top-roof-22}" x2="${x+w}" y2="${top-roof-22}"/><line x1="${x}" y1="${top-roof-28}" x2="${x}" y2="${top-roof-16}"/><line x1="${x+w}" y1="${top-roof-28}" x2="${x+w}" y2="${top-roof-16}"/></g>`;
+    s += `<text x="${cx}" y="${top-roof-28}" text-anchor="middle" font-family="Jost,sans-serif" font-size="14" fill="${ink}">para ${c.cap}</text>`;
+    // árbol detrás
+    if (i < 4) s += `<circle cx="${x+w+12}" cy="${top-10}" r="${26+(i%2)*10}" fill="none" stroke="#4D6B3A" stroke-width="1.2" opacity=".55"/><line x1="${x+w+12}" y1="${top+16}" x2="${x+w+12}" y2="292" stroke="#4D6B3A" stroke-width="1.2" opacity=".55"/>`;
+    // muro y techo
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${o ? '#E9DCC4' : '#F4ECDD'}" stroke="${ink}" stroke-width="2"/>`;
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="url(#ht)" opacity="${o ? 1 : .35}"/>`;
+    s += `<path d="M${x-10} ${top} L${cx} ${top-roof} L${x+w+10} ${top} Z" fill="${o ? ink : '#F4ECDD'}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<text x="${cx}" y="${top-14}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="30" fill="${o ? '#F6EFE6' : ink}">${c.n}</text>`;
+    // ventana con arco (como el marco del logo)
+    const ww = c.cap === 4 ? 48 : 40, wx = x + w*0.62 - ww/2, wy = top + 26, wh = 46;
+    if (o) s += `<circle cx="${wx+ww/2}" cy="${wy+wh/2}" r="${ww*1.4}" fill="url(#gl)"/>`;
+    s += `<path d="M${wx} ${wy+wh} V${wy+ww/2} A${ww/2} ${ww/2} 0 0 1 ${wx+ww} ${wy+ww/2} V${wy+wh} Z" fill="${o ? '#F3C46B' : '#FBF7EF'}" stroke="${ink}" stroke-width="2"/>`;
+    s += `<line x1="${wx+ww/2}" y1="${wy+4}" x2="${wx+ww/2}" y2="${wy+wh}" stroke="${ink}" stroke-width="1.2"/><line x1="${wx}" y1="${wy+wh*0.62}" x2="${wx+ww}" y2="${wy+wh*0.62}" stroke="${ink}" stroke-width="1.2"/>`;
+    // puerta: cerrada si está ocupada, entreabierta si está libre
+    const dx = x + w*0.2, dw = 32, dh = 66;
+    s += `<rect x="${dx}" y="${292-dh}" width="${dw}" height="${dh}" fill="${o ? ink : '#2A1E19'}" stroke="${ink}" stroke-width="2"/>`;
+    if (!o) s += `<path d="M${dx} ${292-dh} L${dx+18} ${292-dh+6} L${dx+18} 292 L${dx} 292 Z" fill="#F4ECDD" stroke="${ink}" stroke-width="1.6"/>`;
+    else s += `<circle cx="${dx+dw-7}" cy="${292-dh/2}" r="2.2" fill="#F3C46B"/>`;
+    // farol de la entrada
+    s += `<line x1="${dx+dw+12}" y1="${292-dh-6}" x2="${dx+dw+12}" y2="${292-dh+4}" stroke="${ink}" stroke-width="1.2"/><circle cx="${dx+dw+12}" cy="${292-dh+9}" r="5" fill="${o ? '#F3C46B' : 'none'}" stroke="${rust}" stroke-width="1.4"/>`;
+    x += w + 25;
+  });
+  $('fachada').innerHTML = s;
+  $('labels').innerHTML = CASITAS.map(c => { const o = isO(c.n, sel); return `<div class="${o ? 'ocu' : 'lib'}"><b>Casita ${c.n}</b>${o ? 'Ocupada' : 'Libre'}</div>`; }).join('');
+  const libres = CASITAS.filter(c => !isO(c.n, sel)).length;
+  const hoy = nights(day0, sel) === 0, man = nights(day0, sel) === 1;
+  $('nLabel').textContent = (hoy ? 'Esta noche, ' : man ? 'Mañana, ' : '') + `${DIAS_L[sel.getDay()]} ${sel.getDate()} de ${MESES[sel.getMonth()]}`;
+  $('nFree').innerHTML = libres ? `<b>${libres}</b> ${libres === 1 ? 'casita libre' : 'casitas libres'} esa noche` : `<b>0</b> casitas libres: esa noche está completo`;
+  $('fachada').setAttribute('aria-label', 'Fachada de las cinco casitas: ' + CASITAS.map(c => `casita ${c.n} ${isO(c.n, sel) ? 'ocupada' : 'libre'}`).join(', '));
+}
+function planta() {
+  const N = 28, days = Array.from({length: N}, (_, i) => addD(win, i));
+  const g = $('pgrid');
+  g.style.gridTemplateColumns = `auto repeat(${N}, 34px)`;
+  let h = `<div class="lbl"></div>` + days.map(d => `<div class="hd ${d.getDay() === 5 || d.getDay() === 6 ? 'we' : ''} ${key(d) === key(sel) ? 'sel' : ''}">${DIAS[d.getDay()]}<b>${d.getDate()}</b></div>`).join('');
+  for (const c of CASITAS) {
+    h += `<div class="lbl">Casita ${c.n}</div>`;
+    h += days.map(d => {
+      const o = isO(c.n, d), k = key(d);
+      const p = pick && pick.c === c.n && d >= pick.a && (pick.b ? d < pick.b : k === key(pick.a));
+      const txt = `Casita ${c.n}, ${DIAS_L[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}: ${o ? 'ocupada' : 'libre'}`;
+      return `<button type="button" class="cell ${o ? 'o' : ''} ${d.getDay() >= 5 ? 'we' : ''} ${k === key(sel) ? 'sel' : ''} ${p ? 'pick' : ''}" data-c="${c.n}" data-k="${k}" aria-label="${txt}" title="${txt}"></button>`;
+    }).join('');
+  }
+  g.innerHTML = h;
+  const a = days[0], b = days[N-1];
+  $('calTit').textContent = `Del ${a.getDate()} de ${MESES[a.getMonth()]} al ${b.getDate()} de ${MESES[b.getMonth()]}`;
+}
+function render() { fachada(); planta(); cotizar(); }
+$('pgrid').addEventListener('click', e => {
+  const b = e.target.closest('.cell'); if (!b) return;
+  const c = +b.dataset.c, d = fromKey(b.dataset.k);
+  sel = d;
+  if (!isO(c, d)) {
+    if (pick && pick.c === c && !pick.b && d > pick.a) {
+      let ok = true; for (let x = new Date(pick.a); x < d; x = addD(x,1)) if (isO(c, x)) ok = false;
+      pick = ok ? {c, a: pick.a, b: addD(d, 1)} : {c, a: d};
+    } else pick = {c, a: d};
+    $('fCasita').value = String(c);
+    $('fIn').value = key(pick.a);
+    $('fOut').value = key(pick.b || addD(pick.a, 1));
+  }
+  render();
+});
+$('nPrev').onclick = () => { if (nights(day0, sel) > 0) { sel = addD(sel, -1); if (sel < win) win = addD(win, -14); render(); } };
+$('nNext').onclick = () => { sel = addD(sel, 1); if (nights(win, sel) >= 28) win = addD(win, 14); render(); };
+$('cPrev').onclick = () => { if (nights(day0, win) > 0) { win = addD(win, -14); if (win < day0) win = new Date(day0); render(); } };
+$('cNext').onclick = () => { win = addD(win, 14); render(); };
+
+/* ======== Reservar: precio y mensaje ======== */
+$('fCasita').innerHTML = `<option value="">Cualquiera que esté libre</option>` + CASITAS.map(c => `<option value="${c.n}">Casita ${c.n} · ${c.cap === 4 ? 'hasta 4' : 'para 2'} personas · ${money(CONFIG.precio[c.cap])} la noche</option>`).join('');
+$('fIn').min = key(day0); $('fOut').min = key(addD(day0, 1));
+if (!$('fIn').value) { $('fIn').value = key(addD(day0, 7)); $('fOut').value = key(addD(day0, 11)); }
+function cotizar() {
+  const c = +$('fCasita').value || 0, a = $('fIn').value && fromKey($('fIn').value), b = $('fOut').value && fromKey($('fOut').value);
+  const pax = Math.max(1, +$('fPax').value || 1), nom = $('fName').value.trim();
+  const q = $('quote');
+  if (!a || !b || b <= a) { q.innerHTML = `<span class="ln">Elegí la entrada y la salida para ver el precio.</span>`; $('fSend').href = waLink('Hola! Quería consultar disponibilidad en Casitas Ayllu.'); return; }
+  const n = nights(a, b);
+  const cap = c ? CASITAS[c-1].cap : (pax > 2 ? 4 : 2), r = CONFIG.precio[cap], base = n * r;
+  const p7 = Math.floor(n / 7) * r, p10 = n > 3 ? base * 0.1 : 0, desc = Math.max(p7, p10);
+  const promo = desc === 0 ? '' : desc === p7 ? `Promo 7 × 6: ${Math.floor(n/7) === 1 ? 'una noche' : Math.floor(n/7) + ' noches'} de regalo` : 'Promo 10% por más de 3 noches';
+  let warn = '';
+  if (c && CASITAS[c-1].cap < pax) warn = `La Casita ${c} es para ${CASITAS[c-1].cap} personas. Para ${pax}, mirá la 1 o la 2.`;
+  else if (pax > 4) warn = 'Cada casita recibe hasta 4 personas. Para grupos más grandes, consultanos por dos casitas.';
+  else if (c) { for (let x = new Date(a); x < b; x = addD(x,1)) if (isO(c, x)) { warn = `Según la lámina, la Casita ${c} tiene noches ocupadas en esas fechas. Mandanos igual la consulta y te ofrecemos otra.`; break; } }
+  else { const lib = CASITAS.filter(k => k.cap >= Math.min(pax, 4) && !Array.from({length: n}, (_, i) => isO(k.n, addD(a, i))).some(Boolean)); warn = lib.length ? `Libres para esas fechas: ${lib.map(k => 'Casita ' + k.n).join(', ')}.` : 'No vemos casitas libres todas esas noches. Consultanos igual.'; }
+  q.innerHTML = `
+    <span class="ln"><span>${n} ${n === 1 ? 'noche' : 'noches'} × ${money(r)}</span><span>${money(base)}</span></span>
+    ${promo ? `<span class="ln"><span>${esc(promo)}</span><span>− ${money(desc)}</span></span>` : ''}
+    <span class="tot">${money(base - desc)}</span>
+    <span class="ln">Precio estimado; te lo confirmamos por WhatsApp. Las promos no se suman: se aplica la que más te conviene.</span>
+    ${warn ? `<span class="warn">${esc(warn)}</span>` : ''}`;
+  const f = d => `${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+  const msg = `Hola! ${nom ? 'Soy ' + nom + '. ' : ''}Quería consultar por ${c ? 'la Casita ' + c : 'una casita'} del ${f(a)} al ${f(b)} (${n} ${n === 1 ? 'noche' : 'noches'}), para ${pax} ${pax === 1 ? 'persona' : 'personas'}. Vi en la web un precio estimado de ${money(base - desc)}.`;
+  $('fSend').href = waLink(msg);
+}
+['fCasita','fIn','fOut','fPax','fName'].forEach(id => $(id).addEventListener('input', cotizar));
+$('form').addEventListener('submit', e => e.preventDefault());
+
+/* ======== Movimiento al hacer scroll ======== */
+const intro = $('intro'), nav = $('nav'), wa = $('wa');
+const pars = [...document.querySelectorAll('[data-par]')], drifts = [...document.querySelectorAll('[data-drift]')];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = t => t * t * (3 - 2 * t);
+let ticking = false;
+function frame() {
+  ticking = false;
+  const vh = innerHeight, y = scrollY;
+  const past = y > intro.offsetHeight - vh * 0.6;
+  nav.classList.toggle('on', past || reduce); wa.classList.toggle('on', past || reduce);
+  if (reduce) return;
+  const p = clamp(y / (intro.offsetHeight - vh), 0, 1);
+  const a = ease(clamp(p / 0.45, 0, 1)), b = ease(clamp((p - 0.42) / 0.4, 0, 1));
+  $('bg').style.transform = `translate3d(0,${(p * 8).toFixed(2)}%,0) scale(${(1.14 - a * 0.1).toFixed(4)})`;
+  $('dark').style.opacity = (0.55 - a * 0.55).toFixed(3);
+  $('name').style.transform = `translate3d(0,${(-a * 22).toFixed(2)}vh,0) scale(${(1 + a * 0.18).toFixed(4)})`;
+  $('name').style.opacity = (1 - a * 1.15).toFixed(3);
+  $('after').style.transform = `translate3d(0,${((1 - b) * 8).toFixed(2)}vh,0)`;
+  $('after').style.opacity = b.toFixed(3);
+  $('barT').style.transform = `translateY(${(-a * 100).toFixed(1)}%)`;
+  $('barB').style.transform = `translateY(${(a * 100).toFixed(1)}%)`;
+  $('cue').style.opacity = (1 - a * 3).toFixed(3);
+  const rp = pars.map(el => el.parentElement.getBoundingClientRect()), rd = drifts.map(el => el.parentElement.getBoundingClientRect());
+  pars.forEach((el, i) => { const r = rp[i]; if (r.bottom < -100 || r.top > vh + 100) return; const c = (r.top + r.height / 2 - vh / 2) / vh; el.style.transform = `translate3d(0,${(c * el.dataset.par * -100).toFixed(1)}px,0)`; });
+  drifts.forEach((el, i) => { const r = rd[i]; const c = (r.top - vh) / (vh + r.height); el.style.transform = `translate3d(${(c * el.dataset.drift * 100).toFixed(2)}vw,0,0)`; });
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, {passive: true});
+addEventListener('resize', frame);
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+render();
+frame();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
