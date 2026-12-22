@@ -187,7 +187,7 @@ footer p{color:var(--soft)}
   <div class="in">
     <div class="sub">
       <div><div class="kick">Las casitas</div><h2>Elegí la tuya</h2></div>
-      <p class="promo">Promo de verano: 7 noches pagás 6 · 10% por más de 3 noches</p>
+      <p class="promo">Promo de verano: 7 noches pagás 6 · 10% por más de 4 noches</p>
     </div>
     <div class="cards" id="cards"></div>
   </div>
@@ -320,7 +320,7 @@ const T=[
  {id:'rio',t:'Camino al río',h:`<h3>Cinco cuadras y estás en el agua</h3><div class="walk"><video id="rv" muted playsinline preload="auto"></video>Acá va el video caminando del complejo al río.<span>Falta grabar</span></div>
   <label for="rr" style="display:block;margin-top:14px;font-size:15px;color:var(--soft)">Arrastrá para caminar</label><input type="range" id="rr" min="0" max="100" value="0"><div class="stp" id="stp">${STEPS.map(s=>`<div>${s}</div>`).join('')}</div>`},
  {id:'paseos',t:'Paseos',h:`<h3>Qué hacer en Calamuchita</h3><div class="pas">${PAS.map(x=>`<article><div><h4>${x[0]}</h4><p>${x[1]}</p></div><div class="km" style="--k:${Math.max(4,x[2]/40*100)}%">${x[3]}<i></i></div></article>`).join('')}</div><p class="note">Distancias aproximadas en auto desde Santa Rosa, de planificadores de rutas.</p>`},
- {id:'promos',t:'Promos',h:`<h3>Quedate más, pagá menos</h3><div class="pr"><div><b>7 × 6</b><span>Quedate 7 noches y pagá 6.</span></div><div><b>10%</b><span>De descuento por más de 3 noches.</span></div></div><p class="note">En todas las casitas. Promociones no acumulables.</p>`},
+ {id:'promos',t:'Promos',h:`<h3>Quedate más, pagá menos</h3><div class="pr"><div><b>7 × 6</b><span>Quedate 7 noches y pagá 6.</span></div><div><b>10%</b><span>De descuento por más de 4 noches.</span></div></div><p class="note">En todas las casitas. Promociones no acumulables.</p>`},
  {id:'llegar',t:'Cómo llegar',h:`<h3>Fader y Ojeda, Santa Mónica</h3><p>Santa Rosa de Calamuchita, Córdoba. A 5 cuadras del río y de los comercios.</p><div class="soc"><a class="bt" href="https://www.google.com/maps/search/?api=1&query=Fader+y+Ojeda+Santa+M%C3%B3nica+Santa+Rosa+de+Calamuchita">Abrir en Google Maps</a></div>`}];
 const tabs=$('tabs'),pane=$('pane');
 tabs.innerHTML=T.map((t,i)=>`<button type="button" role="tab" id="tab-${t.id}" data-i="${i}">${t.t}</button>`).join('');
