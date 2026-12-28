@@ -189,6 +189,7 @@ Noches ocupadas aproximadas, contadas según las celdas de la planilla (sin nomb
 - No se puede fumar. Se aceptan mascotas. Parrilla.
 
 - Sistema de gestión construido: casitas-ayllu/sistema/app/ (artifact https://claude.ai/artifact/3v2djSZoTR9LzJ7DH5FuJm). Respuestas de WhatsApp en tres mensajes: disponibilidad y precio; qué tiene; cierre con seña y datos.
-- Pendiente: horarios reales de entrada y salida, alias para la seña, confirmar que la promo es desde 5 noches.
+- Alias para la seña: casitasayllu.
+- Pendiente: confirmar que la promo es desde 5 noches.
 
 - Horarios: llegada hasta las 14 h, salida a las 10 h. El voucher se manda siempre en PDF.
