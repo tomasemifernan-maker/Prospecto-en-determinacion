@@ -62,6 +62,7 @@ function demo(){
 // ---- reserva: ficha, formulario y voucher ----
 const cerrar=()=>{$('#modal').hidden=true;S.form=null};
 function abrirForm(r){
+  S.tocado=false;S.aviso=0;
   const h=hoyN();
   S.form=r?{...r,manual:true}:{id:null,casita:S.vista=='casita'?S.casita:1,llega:fecha(h),sale:fecha(h+2),personas:2,origen:'w',nombre:'',dni:'',tel:'',mail:'',ciudad:'',patente:'',mascota:'',medio:'',notas:'',total:null,pagado:0,manual:false};
   pintarForm();
@@ -151,17 +152,17 @@ document.addEventListener('click',ev=>{
   const{a,id,c,n,v,t,e}=b.dataset,r=S.reservas.find(x=>x.id==id);
   const acciones={
     mas(){S.mas=!S.mas;pintarNav()},
-    vista(){S.mas=false;S.vista=v;cerrar();pintar();scrollTo(0,0)},
-    casita(){S.casita=+c;S.vista='casita';if(S.consulta.llega)S.mes=S.consulta.llega.slice(0,7);pintar();scrollTo(0,0)},
+    vista(){if(v!=S.vista)(S.atras=S.atras||[]).push(S.vista);S.mas=false;S.vista=v;cerrar();pintar();scrollTo(0,0)},
+    casita(){if(S.vista!='casita')(S.atras=S.atras||[]).push(S.vista);S.casita=+c;S.vista='casita';if(S.consulta.llega)S.mes=S.consulta.llega.slice(0,7);pintar();scrollTo(0,0)},
     mover(){S.desde+=+n;pintar()},hoy(){S.desde=hoyN()-1;pintar()},
     mes(){const d=new Date(S.mes+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+ +n);S.mes=d.toISOString().slice(0,7);pintar()},
     dia(){const q=S.consulta,x=fecha(+n);if(!q.llega||q.sale||x<=q.llega){q.llega=x;q.sale=''}else q.sale=x;pintar()},
     copiar(){const q=S.consulta,k=[S.casita,precioDe(S.casita),q.llega&&num(q.llega),q.sale&&num(q.sale)];copiar(t=='tiene'?msjEquipo(S.casita):t=='cierre'?msjCierre(...k):msjDisponible(...k))},
     reservar(){abrirForm();Object.assign(S.form,{casita:S.casita,llega:S.consulta.llega,sale:S.consulta.sale,personas:BASE[S.casita].pers});pintarForm()},
     nueva(){abrirForm()},editar(){abrirForm(r)},ver(){ficha(id)},cerrar,
-    pusoSena(){S.form.pagado=Math.round((S.form.total||0)*.3);$('#f_pagado').value=S.form.pagado;cuentas()},
-    pusoTodo(){S.form.pagado=S.form.total||0;$('#f_pagado').value=S.form.pagado;cuentas()},
-    calc(){S.form.manual=false;cuentas()},
+    pusoSena(){S.tocado=true;S.form.pagado=Math.round((S.form.total||0)*.3);$('#f_pagado').value=S.form.pagado;cuentas()},
+    pusoTodo(){S.tocado=true;S.form.pagado=S.form.total||0;$('#f_pagado').value=S.form.pagado;cuentas()},
+    calc(){S.tocado=true;S.form.manual=false;cuentas()},
     borrar(){if(b.dataset.seguro){escribir('reservas',S.form.id,null).then(ok=>{if(ok){cerrar();toast('Reserva borrada')}})}else{b.dataset.seguro=1;b.textContent='Tocá otra vez para borrar'}},
     borrarNota(){if(b.dataset.seguro)escribir('notas',id,null);else{b.dataset.seguro=1;b.textContent='¿Seguro?'}},
     async guardarNota(){const x=S.borrador.trim();if(!x)return;if(await escribir('notas',nuevoId(),{autor:S.autor,texto:x,cuando:Date.now()})){S.borrador='';pintar()}},
@@ -173,10 +174,31 @@ document.addEventListener('click',ev=>{
   };
   acciones[a]?.();
 });
+// Salir tocando afuera o deslizando. Si hay un formulario con cambios, pide repetir el gesto.
+function salirDeVentana(){
+  if(S.form&&S.tocado&&Date.now()-S.aviso>4000){S.aviso=Date.now();return toast('Tenés cambios sin guardar. Repetí para salir igual.')}
+  cerrar();
+}
+const cerrarMas=()=>{S.mas=false;pintarNav()};
+let toque=null,desde=null;
+document.addEventListener('pointerdown',e=>{desde=e.target},true);
+document.addEventListener('click',e=>{
+  if(e.target.id=='modal'&&desde===e.target)salirDeVentana();
+  else if(S.mas&&!e.composedPath().some(x=>x.id=='nav'))cerrarMas();
+});
+// Deslizar hacia la derecha = volver (cierra la ventana o el menú, o va a la sección anterior).
+document.addEventListener('touchstart',e=>{const t=e.touches[0];
+  toque=e.touches.length==1&&!e.target.closest('.tabla,input,textarea,select,pre')?{x:t.clientX,y:t.clientY,h:Date.now()}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!toque)return;const t=e.changedTouches[0],dx=t.clientX-toque.x,dy=t.clientY-toque.y,ms=Date.now()-toque.h;toque=null;
+  if(dx<70||Math.abs(dy)>dx*0.6||ms>700)return;
+  if(!$('#modal').hidden)return salirDeVentana();
+  if(S.mas)return cerrarMas();
+  const v=S.atras?.pop();if(v){S.vista=v;pintar();scrollTo(0,0)}
+},{passive:true});
 document.addEventListener('submit',e=>{e.preventDefault();guardar()});
 document.addEventListener('input',ev=>{
   const x=ev.target;
-  if(x.dataset.k&&S.form){const k=x.dataset.k;S.form[k]=['casita','personas','total','pagado'].includes(k)?(x.value===''?'':+x.value):x.value;if(k=='total')S.form.manual=true;if(['casita','llega','sale'].includes(k))S.form.manual=false;if(k!='total')cuentas()}
+  if(x.dataset.k&&S.form){S.tocado=true;const k=x.dataset.k;S.form[k]=['casita','personas','total','pagado'].includes(k)?(x.value===''?'':+x.value):x.value;if(k=='total')S.form.manual=true;if(['casita','llega','sale'].includes(k))S.form.manual=false;if(k!='total')cuentas()}
   if(x.id=='nota')S.borrador=x.value;
   if(x.id=='buscar')S.buscar=x.value;
   if(x.id=='buscar')document.querySelectorAll('.bus').forEach(f=>f.hidden=!f.dataset.t.includes(x.value.toLowerCase()));

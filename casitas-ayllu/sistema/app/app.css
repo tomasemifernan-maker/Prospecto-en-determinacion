@@ -66,6 +66,7 @@ pre{white-space:pre-wrap;background:#DCF8C6;border-radius:12px;padding:12px;font
   #mas{display:none;position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:var(--papel);border:1px solid var(--linea);border-radius:22px;box-shadow:0 6px 20px #0003;padding:6px}
   #mas.abierto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   main{padding:10px 10px 20px}
+  #modal{padding:calc(56px + env(safe-area-inset-top)) 12px 40px;cursor:pointer}#hoja{cursor:auto}
   h1{font-size:21px}.sub{font-size:16px}
   .kpis,.kpis.ini{grid-template-columns:repeat(2,1fr)}
   .kpis.ini .kpi{min-height:0}
