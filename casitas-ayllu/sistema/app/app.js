@@ -9,11 +9,16 @@ const estadoDe=c=>S.casitas[c]?.estado||'limpia';
 const precioDe=c=>S.casitas[c]?.precio??BASE[c].precio;
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3800)}
+// Íconos de línea para la barra del celu (en la compu quedan los emojis).
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO={ocupacion:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',casita:'<path d="M3 11 12 4l9 7M5.5 10v10h13V10M10 20v-6h4v6"/>',hoy:'<path d="M5 17h14l-1.6-2.4V11a5.4 5.4 0 0 0-10.8 0v3.6zM10 20h4"/>',cobros:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="3"/>',
+  reservas:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM9 12h6M9 16h4"/>',huespedes:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.700-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 6M18 14c2 .8 3 2.800 3 6"/>',estado:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM18.500 16v5M16 18.500h5"/>',indices:'<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>',notas:'<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4"/>',mas:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const icono=(k,emoji)=>`<span class="em">${emoji}</span><span class="ln">${ico(ICO[k])}</span>`;
 function pintarNav(){
-  const bt=n=>`<button class="${S.vista==n[0]?'on':''}" data-a="vista" data-v="${n[0]}"><span>${n[1]}</span><span>${n[2]}</span></button>`;
+  const bt=n=>`<button class="${S.vista==n[0]&&!(S.mas&&NAV.indexOf(n)<4)?'on':''}" data-a="vista" data-v="${n[0]}">${icono(n[0],n[1])}<span>${n[2]}</span></button>`;
   const enMas=NAV.slice(4).some(n=>n[0]==S.vista);
   $('#nav').innerHTML=`<div class="lg"><img src="logo.png" alt=""><div><b>Ayllu</b><small>Reservas</small></div></div>`+NAV.slice(0,4).map(bt).join('')
-  +`<div id="mas" class="${S.mas?'abierto':''}">${NAV.slice(4).map(bt).join('')}</div><button class="bmas ${enMas||S.mas?'on':''}" data-a="mas" aria-expanded="${!!S.mas}"><span>☰</span><span>Más</span></button>`;
+  +`<div id="mas" class="${S.mas?'abierto':''}">${NAV.slice(4).map(bt).join('')}</div><button class="bmas ${enMas||S.mas?'on':''}" data-a="mas" aria-expanded="${!!S.mas}">${icono('mas','☰')}<span>Más</span></button>`;
 }
 function pintarAviso(){
   const t=S.demo?'Estás viendo datos de ejemplo. Nada de esto se guarda.':estadoBase=='cargando'?'Cargando…':estadoBase=='sin'?'Acá no se pueden guardar datos. Abrí el link con tu cuenta de Claude.':estadoBase=='error'?'No se pudieron leer los datos. Si te compartieron el sistema, pedí permiso de editor.':!S.reservas.length?'Todavía no hay reservas cargadas.':'';
