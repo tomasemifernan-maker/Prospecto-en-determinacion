@@ -1,5 +1,7 @@
 // Datos fijos del complejo y cuentas. Todo lo que cambia se guarda en la base.
-const ORI={w:['WhatsApp','#4C6B3C'],b:['Booking','#2F5D8C'],d:['Despegar','#B8573F'],a:['Airbnb','#C25779'],i:['Instagram','#B06A12'],t:['Teléfono','#0F7C86']};
+// Color de cada marca: [nombre, color, fondo si es degradado, color del texto]
+const ORI={w:['WhatsApp','#25D366','','#06280f'],b:['Booking','#003580'],d:['Despegar','#7B2FF7'],a:['Airbnb','#FF385C'],i:['Instagram','#D62976','linear-gradient(100deg,#F77F1B,#D62976 55%,#8134AF)'],t:['Teléfono','#2B2B2B']};
+const estiloOri=k=>{const o=ORI[k]||['','#765c50'];return `background:${o[2]||o[1]};color:${o[3]||'#fff'}`};
 const ESTADOS={limpia:['Limpia','#4C6B3C'],sucia:['Para limpiar','#B7870F'],arreglo:['Mantenimiento','#8E2F2F']};
 const BASE={1:{pers:4,precio:80000,cocina:'Cocina a gas'},2:{pers:4,precio:80000,cocina:'Horno y anafe eléctrico'},3:{pers:2,precio:60000,cocina:'Cocina a gas'},4:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'},5:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'}};
 const CONTACTO='WhatsApp 354 651 3006 · @casitasayllu';
