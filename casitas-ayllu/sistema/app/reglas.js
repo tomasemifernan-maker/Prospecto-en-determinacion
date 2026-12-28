@@ -85,6 +85,32 @@ function juntar(r,todas){
 }
 const lista=n=>n.length<2?String(n[0]):n.slice(0,-1).join(', ')+' y '+n.at(-1);
 const nombreCasitas=r=>r.partes?'las casitas '+lista(r.partes.map(x=>x.casita)):'la casita '+r.casita;
+// Pedir los datos al huésped y leer lo que contesta.
+const CAMPOS_H=[['nombre','Nombre completo','nombre(?: completo| y apellidos?)?|apellidos? y nombres?'],['dni','DNI','d\\.?n\\.?i\\.?|documento'],['tel','Teléfono','tel[eé]fono|tel|cel(?:ular)?|whatsapp'],['mail','Mail','e-?mail|mail|correo(?: electr[oó]nico)?'],['ciudad','Ciudad','ciudad|localidad'],['patente','Patente del auto','patente(?: del auto)?'],['mascota','Mascota','mascotas?']];
+const msjPedirDatos=()=>`¡Hola! Para completar tu reserva en Casitas Ayllu, copiá este mensaje, completalo y mandánoslo:
+
+${CAMPOS_H.map(c=>c[1]+': ').join('\n')}`;
+function leerDatos(texto){
+  const d={},sueltas=[];
+  for(let l of texto.split(/\n+/)){
+    l=l.replace(/^\s*\[[^\]]*\]\s*[^:]*:\s*/,'').replace(/[*_]/g,'').replace(/^[\s\-•>]+/,'').trim();
+    if(!l)continue;
+    const c=CAMPOS_H.find(c=>new RegExp('^(?:'+c[2]+')\\s*[:=\\-]','i').test(l));
+    if(c){const v=l.replace(new RegExp('^(?:'+c[2]+')\\s*[:=\\-]\\s*','i'),'').trim();if(v)d[c[0]]=v}else sueltas.push(l);
+  }
+  // Si contestó sin los títulos, reconoce lo que tiene una forma clara.
+  for(const l of sueltas){
+    let m;
+    if(!d.mail&&(m=l.match(/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+/)))d.mail=m[0];
+    else if(!d.patente&&(m=l.match(/^([a-z]{2}\s?\d{3}\s?[a-z]{2}|[a-z]{3}\s?\d{3})$/i)))d.patente=m[1];
+    else if(!d.dni&&/^\d{1,2}\.?\d{3}\.?\d{3}$/.test(l))d.dni=l;
+    else if(!d.tel&&/^\+?[\d\s()\-]{10,}$/.test(l))d.tel=l;
+    else if(!d.nombre&&/^\p{Lu}[\p{L}'’]+(\s+[\p{L}'’]+){1,4}$/u.test(l)&&!/^(hola|buen|gracias|mis|te|les|ah|dale|somos|vamos)/i.test(l))d.nombre=l;
+  }
+  if(d.dni)d.dni=d.dni.replace(/\D/g,'')||d.dni;
+  if(d.patente)d.patente=d.patente.toUpperCase();
+  return d;
+}
 function msjRecordatorio(r){
   const f=num(r.llega)-hoyN(),saldo=r.total-(r.pagado||0);
   return `Hola ${r.nombre.split(' ')[0]}, ${f>1?`¡faltan ${f} días!`:f==1?'¡mañana es el día!':'¡hoy es el día!'} Te esperamos el ${larga(num(r.llega))} en ${nombreCasitas(r)}, en ${LUGAR}.${saldo>0?` Recordá que queda un saldo de ${plata(saldo)}.`:''} Cualquier cosa escribinos al 354 651 3006.`;

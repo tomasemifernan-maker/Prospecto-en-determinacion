@@ -73,7 +73,7 @@ function pintarForm(){
   const sel=(k,l,ops)=>`<label>${l}<select data-k="${k}" id="f_${k}">${ops.map(([o,t])=>`<option value="${o}" ${String(r[k])==String(o)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>${r.id?'Editar reserva':'Nueva reserva'}</h1><form id="form" novalidate>
   <div class="sec" style="--c:#2F5D8C"><h3>1 · Estadía</h3><div class="f">${sel('casita','Casita',[1,2,3,4,5].map(c=>[c,`Casita ${c} (para ${BASE[c].pers})`]))}${inp('llega','Llegada','type="date"')}${inp('sale','Salida','type="date"')}${inp('personas','Personas','type="number" min="1" max="6"')}${sel('origen','Vino por',Object.entries(ORI).map(([k,o])=>[k,o[0]]))}<label>Noches<input id="f_noches" disabled></label>${sel('ropa','Ropa de cama',[['','Sin definir'],['c','Con ropa (C/R)'],['s','Sin ropa (S/R)']])}</div></div>
-  <div class="sec" style="--c:#4C6B3C"><h3>2 · Huésped</h3><div class="f">${inp('nombre','Nombre completo','autocomplete="off"','w2')}${inp('dni','DNI','inputmode="numeric"')}${inp('tel','Teléfono','type="tel"')}${inp('mail','Mail','type="email"','w2')}${inp('ciudad','Ciudad')}${inp('patente','Patente del auto')}${inp('mascota','Mascota')}</div></div>
+  <div class="sec" style="--c:#4C6B3C"><h3>2 · Huésped</h3><div class="acc" style="margin-bottom:8px"><button type="button" class="btn ch" data-a="copiarPedido">Copiar mensaje para pedir datos</button><button type="button" class="btn ch p" data-a="abrirPegar">Pegar datos del huésped</button></div><div id="pegar" hidden><textarea id="pegado" rows="5" aria-label="Respuesta del huésped" placeholder="Mantené apretado acá y tocá Pegar"></textarea><button type="button" class="btn p" data-a="leerPegado" style="margin:6px 0">Completar los campos</button></div><p id="entendi" style="line-height:1.5;margin-bottom:8px" hidden></p><div class="f">${inp('nombre','Nombre completo','autocomplete="off"','w2')}${inp('dni','DNI','inputmode="numeric"')}${inp('tel','Teléfono','type="tel"')}${inp('mail','Mail','type="email"','w2')}${inp('ciudad','Ciudad')}${inp('patente','Patente del auto')}${inp('mascota','Mascota')}</div></div>
   <div class="sec" style="--c:#8a6400"><h3>3 · Pago</h3><div class="f">${inp('total','Total','type="number" min="0"')}${inp('pagado','Pagado hasta ahora','type="number" min="0"')}${inp('medio','Cómo pagó')}</div><p id="cuenta" style="margin-top:8px;line-height:1.5"></p><div class="acc" style="margin-top:6px"><button type="button" class="btn ch" data-a="pusoSena">Ya pagó la seña</button><button type="button" class="btn ch" data-a="pusoTodo">Pagó todo</button><button type="button" class="btn ch" data-a="calc">Volver a calcular con promo</button></div></div>
   <div class="sec" style="--c:#C25779"><h3>4 · Notas</h3><textarea data-k="notas" id="f_notas" rows="2" aria-label="Notas">${v('notas')}</textarea></div>
   <p id="error" class="no" hidden></p><div class="acc"><button type="submit" class="btn p">Guardar reserva</button>${r.id?'<button type="button" class="btn" data-a="borrar">Borrar reserva</button>':''}</div></form>`;
@@ -94,7 +94,10 @@ async function guardar(){
   if(r.personas>BASE[r.casita].pers)return err(`La casita ${r.casita} es para ${BASE[r.casita].pers} personas.`);
   const{id,...d}=r;d.casita=+d.casita;d.personas=+d.personas||1;d.total=+d.total||0;d.pagado=+d.pagado||0;d.nombre=d.nombre.trim();
   const nid=id||nuevoId();
-  if(await escribir('reservas',nid,d)){S.form=null;ficha(nid,d);toast('Reserva guardada')}
+  const previa=S.reservas.find(x=>x.id==id),otras=previa?(juntar(previa,S.reservas).partes||[]).filter(x=>x.id!=id):[];
+  if(await escribir('reservas',nid,d)){
+    const cambios=Object.fromEntries(CAMPOS_H.map(c=>c[0]).filter(k=>(d[k]||'')!=(previa?.[k]||'')).map(k=>[k,d[k]||'']));
+    if(Object.keys(cambios).length)for(const{id:oid,...o}of otras)await escribir('reservas',oid,{...o,...cambios});S.form=null;ficha(nid,d);toast('Reserva guardada')}
 }
 function ficha(id,datos){
   let r=S.reservas.find(x=>x.id==id)||(datos&&{...datos,id});if(!r)return;
@@ -106,6 +109,7 @@ function ficha(id,datos){
 ${r.partes?`<div class="caja"><p>Alquila <b>${r.partes.length} casitas</b>. El recibo, el voucher y el recordatorio salen juntos, con el total.</p></div>`:''}
 <p><b>Mandar recibo en PDF</b> (antes del voucher):</p><div class="caja" style="margin:6px 0"><p style="line-height:1.6">Noches: <b>${noches(r)}</b> · Personas: <b>${r.personas}</b><br>Total: <b>${plata(r.total)}</b> · ${senaRecibo(r)[0]}: <b>${plata(senaRecibo(r)[1])}</b><br>Alias: <b>${esc(DATOS.alias)}</b></p></div><div class="acc" style="margin:6px 0 12px"><button class="btn wa doc" data-a="reciboWa" data-doc="Recibo" data-id="${esc(r.id)}" disabled>Recibo por WhatsApp</button><button class="btn p doc" data-a="reciboMail" data-doc="Recibo" data-id="${esc(r.id)}" disabled>Recibo por mail</button></div>
 <p><b>Mandar voucher en PDF:</b></p><div class="acc" style="margin:6px 0 12px"><button class="btn wa doc" data-doc="Voucher" data-a="porWa" data-id="${esc(r.id)}" disabled>Mandar por WhatsApp</button><button class="btn p doc" data-doc="Voucher" data-a="porMail" data-id="${esc(r.id)}" disabled>Mandar por mail</button></div><div id="extra"></div>
+  <p><b>Pedirle los datos:</b></p><div class="acc" style="margin:6px 0 12px"><a class="btn wa ch" target="_blank" rel="noopener" href="https://wa.me/${telWa(r.tel)}?text=${encodeURIComponent(msjPedirDatos())}">Por WhatsApp</a><button class="btn ch" data-a="copiarPedido">Copiar</button></div>
   <p><b>Mandar recordatorio:</b></p><div class="acc" style="margin:6px 0 12px">${botonesMsj(r,'rec')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="rec">Copiar</button></div>
   <button class="btn p" data-a="editar" data-id="${esc(r.id)}">Editar</button>`;
   $('#modal').hidden=false;
@@ -154,6 +158,16 @@ document.addEventListener('click',ev=>{
   const{a,id,c,n,v,t,e}=b.dataset,r=S.reservas.find(x=>x.id==id);
   const acciones={
     mas(){S.mas=!S.mas;pintarNav()},
+    copiarPedido(){copiar(msjPedirDatos())},
+    abrirPegar(){$('#pegar').hidden=false;$('#pegado').focus()},
+    leerPegado(){
+      const d=leerDatos($('#pegado').value),p=$('#entendi'),antes=[];p.hidden=false;
+      if(!Object.keys(d).length){p.textContent='No reconocí ningún dato. Revisá que hayas pegado la respuesta, o cargalos a mano.';return}
+      for(const[k,v]of Object.entries(d)){if(S.form[k]&&S.form[k]!=v)antes.push(CAMPOS_H.find(c=>c[0]==k)[1]+' decía '+S.form[k]);S.form[k]=v;$('#f_'+k).value=v}
+      S.tocado=true;$('#pegar').hidden=true;
+      const faltan=CAMPOS_H.filter(c=>!d[c[0]]).map(c=>c[1]);
+      p.innerHTML=`<b>Completé:</b> ${esc(CAMPOS_H.filter(c=>d[c[0]]).map(c=>c[1]+' '+d[c[0]]).join(' · '))}${faltan.length?`<br><b>No vino:</b> ${esc(faltan.join(', '))}`:''}${antes.length?`<br><b>Cambié:</b> ${esc(antes.join(' · '))}`:''}<br>Revisalo y tocá <b>Guardar reserva</b>.`;
+    },
     ir(){const a=b.dataset.ir;
       if(a=='cobros'){(S.atras=S.atras||[]).push(S.vista);S.vista='cobros';pintar();scrollTo(0,0)}
       else{const e=document.getElementById(a);e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('marca');setTimeout(()=>e.classList.remove('marca'),1500)}},
