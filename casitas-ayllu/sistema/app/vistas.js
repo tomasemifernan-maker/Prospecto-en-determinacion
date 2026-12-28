@@ -4,7 +4,7 @@ const dona=(p,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" role="img
 const cab=(t,sub,acc='')=>`<div class="cab"><div><h1>${t}</h1><div class="sub">${sub}</div></div><div class="acc">${acc}<button class="btn p" data-a="nueva">＋ Nueva reserva</button></div></div>`;
 const vacio=t=>`<p style="color:var(--gris);padding:6px 0">${t}</p>`;
 const pill=(t,c)=>`<span class="pill" style="background:${c}">${esc(t)}</span>`;
-const itemRes=(r,extra,icono)=>`<div class="it"><div>${icono||casa(ORI[r.origen]?.[1]||'#765c50','',24)}<div><b>${esc(r.nombre)}</b><small>Casita ${r.casita} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.</small></div></div><div class="acc">${extra||''}<button class="btn ch" data-a="ver" data-id="${esc(r.id)}">Ver</button></div></div>`;
+const itemRes=(r,extra,icono)=>`<div class="it"><div>${icono||casa(ESTADO_RES[estadoRes(r)][1],'',24)}<div><b>${esc(r.nombre)}</b><small>Casita ${r.casita} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.</small></div></div><div class="acc">${extra||''}<button class="btn ch" data-a="ver" data-id="${esc(r.id)}">Ver</button></div></div>`;
 
 function resumenMes(ref){
   const d=new Date(ref*DIA),ini=num(fecha(ref).slice(0,8)+'01'),fin=Math.round(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/DIA);
@@ -51,9 +51,9 @@ function grilla(){
     const e=ESTADOS[estadoDe(c)];
     const bs=S.reservas.filter(r=>r.casita==c&&num(r.llega)<ini+N&&num(r.sale)>ini).map(r=>{
       const a=Math.max(num(r.llega),ini),b=Math.min(num(r.sale),ini+N),p=pago(r);
-      return `<button class="res ${r.pagado?'':'ss'}" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloOri(r.origen)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${r.pagado?'':' · falta señar'}</button>`}).join('');
+      return `<button class="res" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloRes(r)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${r.total>(r.pagado||0)?(r.pagado?' · debe '+plata(r.total-r.pagado):' · falta señar'):''}</button>`}).join('');
     return `<div class="fila"><button class="lab" data-a="casita" data-c="${c}">${casa(e[1],'',24)}<span><b>Casita ${c}</b><small>${BASE[c].pers} pers.</small><br><em style="background:${e[1]}">${e[0]}</em></span></button><div class="pista" style="width:${N*D}px">${bs}</div></div>`}).join('');
-  return `<div class="tabla" style="--d:${D}px"><div class="hd"><div class="lab"><b>Casita</b></div>${hd}</div>${filas}</div><div class="ley">${Object.values(ORI).map(o=>`<span><i style="background:${o[2]||o[1]}"></i>${o[0]}</span>`).join('')}<span style="color:#B3261E">┆ borde punteado: falta señar</span></div>`;
+  return `<div class="tabla" style="--d:${D}px"><div class="hd"><div class="lab"><b>Casita</b></div>${hd}</div>${filas}</div><div class="ley">${Object.values(ESTADO_RES).map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join('')}</div>`;
 }
 
 const VISTAS={
@@ -71,7 +71,7 @@ casita(){
   let cal=['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(x=>`<s>${x}</s>`).join('')+'<span></span>'.repeat((new Date(ini*DIA).getUTCDay()+6)%7);
   for(let i=0;i<dias;i++){const n=ini+i,r=choca(S.reservas,c,n,n+1)[0],sel=a!=null&&(b!=null?n>=a&&n<b:n==a);
     let cl=r?'ocu':n<h?'pas':sel?'sel':'lib';if(r&&sel)cl+=' mal';
-    cal+=`<button class="${cl}" data-a="${r?'ver':'dia'}" data-id="${r?esc(r.id):''}" data-n="${n}" ${r?`style="${estiloOri(r.origen)}"`:''}><b>${i+1}</b><u>${r?esc(r.nombre.split(' ').pop()):sel?'elegida':n<h?'':'libre'}</u></button>`}
+    cal+=`<button class="${cl}" data-a="${r?'ver':'dia'}" data-id="${r?esc(r.id):''}" data-n="${n}" ${r?`style="${estiloRes(r)}"`:''}><b>${i+1}</b><u>${r?esc(r.nombre.split(' ').pop()):sel?'elegida':n<h?'':'libre'}</u></button>`}
   let res=vacio('Poné las fechas, o tocá en el calendario el día que llegan y el día que se van.');
   if(a!=null&&b!=null&&b>a){
     const x=choca(S.reservas,c,a,b);
@@ -108,8 +108,15 @@ huespedes(){
   return cab('Huéspedes',l.length+' cargados')+`<div class="caja"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, DNI o teléfono" value="${esc(S.buscar||'')}"></label>${l.map(v=>{const r=v[0];return `<div class="it bus" data-t="${esc([r.nombre,r.dni,r.tel].join(' ').toLowerCase())}" ${S.buscar&&![r.nombre,r.dni,r.tel].join(' ').toLowerCase().includes(S.buscar.toLowerCase())?'hidden':''}><div><div><b>${esc(r.nombre)}</b><small>DNI ${esc(r.dni||'—')} · ${esc(r.tel||'sin teléfono')} · ${v.length} ${v.length==1?'reserva':'reservas'}</small></div></div><button class="btn ch" data-a="ver" data-id="${esc(r.id)}">Ver última</button></div>`}).join('')||vacio('Todavía no hay huéspedes.')}</div>`;
 },
 reservas(){
-  const h=hoyN(),f=S.reservas.filter(r=>num(r.sale)>=h).sort((a,b)=>a.llega.localeCompare(b.llega)),p=S.reservas.filter(r=>num(r.sale)<h).sort((a,b)=>b.llega.localeCompare(a.llega));
-  return cab('Reservas',`${f.length} por venir o en curso`)+`<div class="caja"><h3>Actuales y próximas</h3>${f.map(r=>itemRes(r,pill(...pago(r)))).join('')||vacio('No hay reservas cargadas. Tocá “Nueva reserva”.')}</div><div class="caja"><h3>Anteriores</h3>${p.map(r=>itemRes(r,pill(...pago(r)))).join('')||vacio('Todavía no hay.')}</div>`;
+  const h=hoyN(),q=S.filtro||(S.filtro={});
+  const ciudad=r=>(r.ciudad||'').trim();
+  const pasa=r=>(!q.origen||r.origen==q.origen)&&(!q.ciudad||ciudad(r)==q.ciudad)&&(!q.estado||estadoRes(r)==q.estado);
+  const todas=S.reservas.filter(pasa),f=todas.filter(r=>num(r.sale)>=h).sort((a,b)=>a.llega.localeCompare(b.llega)),p=todas.filter(r=>num(r.sale)<h).sort((a,b)=>b.llega.localeCompare(a.llega));
+  const sel=(k,l,ops)=>`<label>${l}<select data-filtro="${k}"><option value="">Todos</option>${ops.map(([o,t])=>`<option value="${esc(o)}" ${q[k]==o?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const suma=k=>todas.reduce((a,r)=>a+(+r[k]||0),0),total=suma('total');
+  return cab('Reservas',`${f.length} por venir o en curso`)
+  +`<div class="caja"><h3>Resumen y filtros</h3><div class="f">${sel('estado','Estado',Object.entries(ESTADO_RES).map(([k,e])=>[k,e[0]]))}${sel('origen','Vino por',Object.entries(ORI).map(([k,o])=>[k,o[0]]))}${sel('ciudad','Ciudad',[...new Set(S.reservas.map(ciudad).filter(Boolean))].sort().map(c=>[c,c]))}</div><p style="margin-top:8px"><b>${todas.length}</b> reservas · Total <b>${plata(total)}</b> · Falta cobrar <b>${plata(todas.reduce((a,r)=>a+Math.max(0,r.total-(r.pagado||0)),0))}</b></p></div>`
+  +`<div class="caja"><h3>Actuales y próximas</h3>${f.map(r=>itemRes(r,pill(...pago(r)))).join('')||vacio('No hay reservas para mostrar.')}</div><div class="caja"><h3>Anteriores</h3>${p.map(r=>itemRes(r,pill(...pago(r)))).join('')||vacio('Todavía no hay.')}</div>`;
 },
 cobros(){
   const d=S.reservas.filter(r=>r.total>(r.pagado||0)).sort((a,b)=>a.llega.localeCompare(b.llega)),t=d.reduce((a,r)=>a+r.total-(r.pagado||0),0);

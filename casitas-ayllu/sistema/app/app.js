@@ -209,6 +209,7 @@ document.addEventListener('input',ev=>{
   if(x.id=='buscar')document.querySelectorAll('.bus').forEach(f=>f.hidden=!f.dataset.t.includes(x.value.toLowerCase()));
 });
 document.addEventListener('change',ev=>{
+  const fi=ev.target.dataset?.filtro;if(fi){S.filtro[fi]=ev.target.value;pintar();return}
   const x=ev.target;
   if(x.id=='qllega'||x.id=='qsale'){S.consulta[x.id.slice(1)]=x.value;if(x.id=='qllega'&&x.value)S.mes=x.value.slice(0,7);pintar()}
   if(x.id=='autor')S.autor=x.value;
