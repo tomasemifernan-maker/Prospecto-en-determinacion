@@ -1,7 +1,7 @@
 // Voucher tipo documento: se dibuja en un canvas y se arma el PDF con esa imagen.
 const sello=new Image();sello.src=LOGO;
 function filasVoucher(r){
-  return [['Huésped',r.nombre],...(r.dni?[['DNI',r.dni]]:[]),['Casita','Casita '+r.casita],['Personas',String(r.personas)],['Llegada',larga(num(r.llega))],['Salida',larga(num(r.sale))],['Noches',String(noches(r))],
+  return [['Huésped',r.nombre],...(r.dni?[['DNI',r.dni]]:[]),['Casita','Casita '+r.casita],...(ROPA[r.ropa]?[['Ropa de cama',r.ropa=='c'?'Con ropa':'Sin ropa']]:[]),['Personas',String(r.personas)],['Llegada',larga(num(r.llega))],['Salida',larga(num(r.sale))],['Noches',String(noches(r))],
     ['Total',plata(r.total)],['Seña (30%)',plata(Math.round(r.total*0.3))],['Pagado',plata(r.pagado)],['Saldo a pagar',plata(r.total-(r.pagado||0))]];
 }
 async function dibujarVoucher(r){
@@ -19,7 +19,7 @@ async function dibujarVoucher(r){
     const fuerte=a=='Saldo a pagar';
     t(a,90,y,(fuerte?'700 40px':'32px')+' Arial',fuerte?'#A8442A':'#765c50');
     t(b,W-90,y,'700 '+(fuerte?44:33)+'px Arial',fuerte?'#A8442A':'#2b1c18','right',720);
-    x.fillStyle='#E5D8CA';x.fillRect(90,y+24,W-180,2);y+=70;
+    x.fillStyle='#E5D8CA';x.fillRect(90,y+24,W-180,2);y+=66;
   }
   y+=20;x.fillStyle='#F1E7DC';x.fillRect(90,y,W-180,162);
   [['Horario de llegada',DATOS.entrada],['Horario de salida',DATOS.salida]].forEach(([a,v],i)=>{

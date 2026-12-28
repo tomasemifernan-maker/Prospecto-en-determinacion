@@ -5,6 +5,8 @@ const estiloOri=k=>{const o=ORI[k]||['','#765c50'];return `background:${o[2]||o[
 const ESTADOS={limpia:['Limpia','#4C6B3C'],sucia:['Para limpiar','#B7870F'],arreglo:['Mantenimiento','#8E2F2F']};
 const BASE={1:{pers:4,precio:80000,cocina:'Cocina a gas'},2:{pers:4,precio:80000,cocina:'Horno y anafe eléctrico'},3:{pers:2,precio:60000,cocina:'Cocina a gas'},4:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'},5:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'}};
 // Completar cuando estén confirmados (salen en el voucher).
+// Ropa de cama: c = con (C/R), s = sin (S/R), vacío = sin definir.
+const ROPA={c:['C/R','Con ropa de cama'],s:['S/R','Sin ropa de cama']};
 const DATOS={entrada:'hasta las 14HS',salida:'a las 10HS',alias:'casitasayllu'};
 const CONTACTO='WhatsApp 354 651 3006 · @casitasayllu';
 const LUGAR='Fader y Ojeda, Santa Mónica, Santa Rosa de Calamuchita';

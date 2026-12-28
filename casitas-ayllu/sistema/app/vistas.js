@@ -51,7 +51,7 @@ function grilla(){
     const e=ESTADOS[estadoDe(c)];
     const bs=S.reservas.filter(r=>r.casita==c&&num(r.llega)<ini+N&&num(r.sale)>ini).map(r=>{
       const a=Math.max(num(r.llega),ini),b=Math.min(num(r.sale),ini+N),p=pago(r);
-      return `<button class="res ${r.pagado?'':'ss'}" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloOri(r.origen)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}"><b>${esc(r.nombre)}</b>${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${r.pagado?'':' · falta señar'}</button>`}).join('');
+      return `<button class="res ${r.pagado?'':'ss'}" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloOri(r.origen)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${r.pagado?'':' · falta señar'}</button>`}).join('');
     return `<div class="fila"><button class="lab" data-a="casita" data-c="${c}">${casa(e[1],'',24)}<span><b>Casita ${c}</b><small>${BASE[c].pers} pers.</small><br><em style="background:${e[1]}">${e[0]}</em></span></button><div class="pista" style="width:${N*D}px">${bs}</div></div>`}).join('');
   return `<div class="tabla" style="--d:${D}px"><div class="hd"><div class="lab"><b>Casita</b></div>${hd}</div>${filas}</div><div class="ley">${Object.values(ORI).map(o=>`<span><i style="background:${o[2]||o[1]}"></i>${o[0]}</span>`).join('')}<span style="color:#B3261E">┆ borde punteado: falta señar</span></div>`;
 }
