@@ -71,7 +71,17 @@ Y mandanos:
 
 ¡Te esperamos! Casitas Ayllu`;
 }
+// Quien alquila varias casitas en las mismas fechas recibe un solo voucher, recibo y recordatorio.
+function juntar(r,todas){
+  const cl=x=>(x.nombre||'').trim().toLowerCase();
+  const g=[r,...todas.filter(x=>x.id!=r.id&&cl(x)==cl(r)&&x.llega==r.llega&&x.sale==r.sale)].sort((a,b)=>a.casita-b.casita);
+  if(g.length<2)return r;
+  const suma=k=>g.reduce((a,x)=>a+(+x[k]||0),0),dato=k=>r[k]||g.find(x=>x[k])?.[k]||'';
+  return {...r,partes:g,total:suma('total'),pagado:suma('pagado'),personas:suma('personas'),ropa:g.every(x=>x.ropa==g[0].ropa)?g[0].ropa:'',dni:dato('dni'),tel:dato('tel'),mail:dato('mail')};
+}
+const lista=n=>n.length<2?String(n[0]):n.slice(0,-1).join(', ')+' y '+n.at(-1);
+const nombreCasitas=r=>r.partes?'las casitas '+lista(r.partes.map(x=>x.casita)):'la casita '+r.casita;
 function msjRecordatorio(r){
   const f=num(r.llega)-hoyN(),saldo=r.total-(r.pagado||0);
-  return `Hola ${r.nombre.split(' ')[0]}, ${f>1?`¡faltan ${f} días!`:f==1?'¡mañana es el día!':'¡hoy es el día!'} Te esperamos el ${larga(num(r.llega))} en la casita ${r.casita}, en ${LUGAR}.${saldo>0?` Recordá que queda un saldo de ${plata(saldo)}.`:''} Cualquier cosa escribinos al 354 651 3006.`;
+  return `Hola ${r.nombre.split(' ')[0]}, ${f>1?`¡faltan ${f} días!`:f==1?'¡mañana es el día!':'¡hoy es el día!'} Te esperamos el ${larga(num(r.llega))} en ${nombreCasitas(r)}, en ${LUGAR}.${saldo>0?` Recordá que queda un saldo de ${plata(saldo)}.`:''} Cualquier cosa escribinos al 354 651 3006.`;
 }

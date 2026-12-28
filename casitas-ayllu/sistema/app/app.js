@@ -97,11 +97,13 @@ async function guardar(){
   if(await escribir('reservas',nid,d)){S.form=null;ficha(nid,d);toast('Reserva guardada')}
 }
 function ficha(id,datos){
-  const r=S.reservas.find(x=>x.id==id)||(datos&&{...datos,id});if(!r)return;
+  let r=S.reservas.find(x=>x.id==id)||(datos&&{...datos,id});if(!r)return;
   const p=(a,b)=>`<p><span>${a}</span><b>${esc(b)}</b></p>`;
+  r=juntar(r,S.reservas);
   $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Voucher</h1><div class="sub">${pago(r)[0]} · vino por ${ORI[r.origen]?.[0]||''}</div>
-  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${ROPA[r.ropa]?p('Ropa de cama',r.ropa=='c'?'Con ropa':'Sin ropa'):''}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}${p('Llegada: horario',DATOS.entrada)}${p('Salida: horario',DATOS.salida)}<div class="alias"><span>Alias para transferir</span><b>${esc(DATOS.alias)}</b></div><small>${LUGAR}<br>${CONTACTO}</small></div></div>
+  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${r.partes?r.partes.map(x=>p('Casita '+x.casita,plata(x.total))).join(''):p('Casita','Casita '+r.casita)}${ROPA[r.ropa]?p('Ropa de cama',r.ropa=='c'?'Con ropa':'Sin ropa'):''}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}${p('Llegada: horario',DATOS.entrada)}${p('Salida: horario',DATOS.salida)}<div class="alias"><span>Alias para transferir</span><b>${esc(DATOS.alias)}</b></div><small>${LUGAR}<br>${CONTACTO}</small></div></div>
   <div class="caja"><h3>Datos del huésped</h3><p style="line-height:1.6">Tel: ${esc(r.tel||'—')}<br>Mail: ${esc(r.mail||'—')}<br>Ciudad: ${esc(r.ciudad||'—')}<br>Patente: ${esc(r.patente||'—')} · Mascota: ${esc(r.mascota||'—')}${r.notas?`<br>Notas: ${esc(r.notas)}`:''}</p></div>
+${r.partes?`<div class="caja"><p>Alquila <b>${r.partes.length} casitas</b>. El recibo, el voucher y el recordatorio salen juntos, con el total.</p></div>`:''}
 <p><b>Mandar recibo en PDF</b> (antes del voucher):</p><div class="caja" style="margin:6px 0"><p style="line-height:1.6">Noches: <b>${noches(r)}</b> · Personas: <b>${r.personas}</b><br>Total: <b>${plata(r.total)}</b> · ${senaRecibo(r)[0]}: <b>${plata(senaRecibo(r)[1])}</b><br>Alias: <b>${esc(DATOS.alias)}</b></p></div><div class="acc" style="margin:6px 0 12px"><button class="btn wa doc" data-a="reciboWa" data-doc="Recibo" data-id="${esc(r.id)}" disabled>Recibo por WhatsApp</button><button class="btn p doc" data-a="reciboMail" data-doc="Recibo" data-id="${esc(r.id)}" disabled>Recibo por mail</button></div>
 <p><b>Mandar voucher en PDF:</b></p><div class="acc" style="margin:6px 0 12px"><button class="btn wa doc" data-doc="Voucher" data-a="porWa" data-id="${esc(r.id)}" disabled>Mandar por WhatsApp</button><button class="btn p doc" data-doc="Voucher" data-a="porMail" data-id="${esc(r.id)}" disabled>Mandar por mail</button></div><div id="extra"></div>
   <p><b>Mandar recordatorio:</b></p><div class="acc" style="margin:6px 0 12px">${botonesMsj(r,'rec')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="rec">Copiar</button></div>
@@ -168,9 +170,9 @@ document.addEventListener('click',ev=>{
     async guardarNota(){const x=S.borrador.trim();if(!x)return;if(await escribir('notas',nuevoId(),{autor:S.autor,texto:x,cuando:Date.now()})){S.borrador='';pintar()}},
     limpia(){cambiarCasita(c,{estado:'limpia',nota:''})},estado(){cambiarCasita(c,{estado:e})},
     avisado(){cambiarRes(id,{avisado:true})},cobrado(){if(b.dataset.seguro)cambiarRes(id,{pagado:r.total});else{b.dataset.seguro=1;b.textContent='Confirmar'}},
-    porWa(){mandarPdf(r,'wa','Voucher')},reciboWa(){mandarPdf(r,'wa','Recibo')},
-    porMail(){porCorreo(r,'Voucher')},reciboMail(){porCorreo(r,'Recibo')},
-    copiarMsj(){copiar(msjRecordatorio(r))},mail(){confirmarMail(r,t)},enviar(){enviar(b)},demo
+    porWa(){mandarPdf(juntar(r,S.reservas),'wa','Voucher')},reciboWa(){mandarPdf(juntar(r,S.reservas),'wa','Recibo')},
+    porMail(){porCorreo(juntar(r,S.reservas),'Voucher')},reciboMail(){porCorreo(juntar(r,S.reservas),'Recibo')},
+    copiarMsj(){copiar(msjRecordatorio(juntar(r,S.reservas)))},mail(){confirmarMail(juntar(r,S.reservas),t)},enviar(){enviar(b)},demo
   };
   acciones[a]?.();
 });

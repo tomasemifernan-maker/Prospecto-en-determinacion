@@ -1,12 +1,13 @@
 // Voucher tipo documento: se dibuja en un canvas y se arma el PDF con esa imagen.
 const sello=new Image();sello.src=LOGO;
 function filasVoucher(r){
-  return [['Huésped',r.nombre],...(r.dni?[['DNI',r.dni]]:[]),['Casita','Casita '+r.casita],...(ROPA[r.ropa]?[['Ropa de cama',r.ropa=='c'?'Con ropa':'Sin ropa']]:[]),['Personas',String(r.personas)],['Llegada',larga(num(r.llega))],['Salida',larga(num(r.sale))],['Noches',String(noches(r))],
+  return [['Huésped',r.nombre],...(r.dni?[['DNI',r.dni]]:[]),...(r.partes?[['Casitas',lista(r.partes.map(x=>x.casita))]]:[['Casita','Casita '+r.casita]]),...(ROPA[r.ropa]?[['Ropa de cama',r.ropa=='c'?'Con ropa':'Sin ropa']]:[]),['Personas',String(r.personas)],['Llegada',larga(num(r.llega))],['Salida',larga(num(r.sale))],['Noches',String(noches(r))],
+    ...(r.partes?[['Detalle por casita',''],...r.partes.map(x=>['     Casita '+x.casita,plata(x.total)])]:[]),
     ['Total',plata(r.total)],['Seña (30%)',plata(Math.round(r.total*0.3))],['Pagado',plata(r.pagado)],['Saldo a pagar',plata(r.total-(r.pagado||0))]];
 }
 async function dibujarVoucher(r){
   try{await Promise.race([Promise.all([document.fonts.load('700 80px Caveat'),sello.decode()]),new Promise(ok=>setTimeout(ok,2500))])}catch{}
-  const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const filas=filasVoucher(r),W=1240,H=1754+Math.max(0,filas.length-12)*66,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const t=(txt,px,py,font,color,al='left',max)=>{x.font=font;x.fillStyle=color;x.textAlign=al;x.fillText(txt,px,py,max)};
   x.fillStyle='#FCF9F4';x.fillRect(0,0,W,H);
   x.fillStyle='#1F1613';x.fillRect(0,0,W,300);
@@ -15,7 +16,7 @@ async function dibujarVoucher(r){
   t('Voucher de reserva',312,220,'38px Arial','#F6EFE6');
   t('Emitido el '+fmt(hoyN(),{day:'numeric',month:'long',year:'numeric'}),W-70,268,'24px Arial','#CDB9AB','right');
   let y=390;
-  for(const [a,b] of filasVoucher(r)){
+  for(const [a,b] of filas){
     const fuerte=a=='Saldo a pagar';
     t(a,90,y,(fuerte?'700 40px':'32px')+' Arial',fuerte?'#A8442A':'#765c50');
     t(b,W-90,y,'700 '+(fuerte?44:33)+'px Arial',fuerte?'#A8442A':'#2b1c18','right',720);
@@ -45,7 +46,7 @@ const senaRecibo=r=>r.pagado>0?['Seña recibida',r.pagado]:['Seña (30%)',Math.r
 // Recibo chico, para mandar antes del voucher.
 async function dibujarRecibo(r){
   try{await Promise.race([Promise.all([document.fonts.load('700 80px Caveat'),sello.decode()]),new Promise(ok=>setTimeout(ok,2500))])}catch{}
-  const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const det=r.partes?r.partes.map(x=>['Casita '+x.casita,plata(x.total)]):[],W=1080,H=1080+det.length*80,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const t=(txt,px,py,font,color,al='left',max)=>{x.font=font;x.fillStyle=color;x.textAlign=al;x.fillText(txt,px,py,max)};
   x.fillStyle='#FCF9F4';x.fillRect(0,0,W,H);
   x.fillStyle='#1F1613';x.fillRect(0,0,W,230);
@@ -54,9 +55,10 @@ async function dibujarRecibo(r){
   t('Recibo de reserva',262,180,'34px Arial','#F6EFE6');
   let y=340;
   const [sena,monto]=senaRecibo(r);
-  for(const [a,b] of [['Noches',String(noches(r))],['Personas',String(r.personas)],['Monto total',plata(r.total)],[sena,plata(monto)]]){
+  for(const [a,b] of [['Noches',String(noches(r))],['Personas',String(r.personas)],...det,[det.length?'Total ('+det.length+' casitas)':'Monto total',plata(r.total)],[sena,plata(monto)]]){
     t(a,80,y,'38px Arial','#765c50');t(b,W-80,y,'700 46px Arial','#2b1c18','right',600);
-    x.fillStyle='#E5D8CA';x.fillRect(80,y+34,W-160,2);y+=115;
+    const alto=a.startsWith('Casita ')?80:115;
+    x.fillStyle='#E5D8CA';x.fillRect(80,y+34,W-160,2);y+=alto;
   }
   bloqueAlias(x,t,80,y-10,W-160);
   t(CONTACTO,W/2,H-60,'700 28px Arial','#A8442A','center',W-120);

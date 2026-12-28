@@ -130,7 +130,7 @@ notas(){
 }};
 
 function botonesMsj(r,tipo){
-  const t=telWa(r.tel),txt=msjRecordatorio(r);
+  const t=telWa(r.tel),txt=msjRecordatorio(juntar(r,S.reservas));
   return (t?`<a class="btn ch wa" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(txt)}">WhatsApp</a>`:`<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="${tipo}">Copiar texto</button>`)
   +(r.mail?`<button class="btn ch" data-a="mail" data-id="${esc(r.id)}" data-t="${tipo}">✉ Mail</button>`:'');
 }
