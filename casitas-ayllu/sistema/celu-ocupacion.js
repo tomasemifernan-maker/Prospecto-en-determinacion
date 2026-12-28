@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');const C=require('./comun');
+const DW=['Vie','Sáb','Dom','Lun','Mar','Mié','Jue','Vie','Sáb','Dom','Lun','Mar','Mié','Jue'];
+const grid=(N,LW,W,RH)=>{const d=(W-LW)/N;return `<div class="hd" style="grid-template-columns:${LW}px repeat(${N},${d}px)"><div></div>${DW.slice(0,N).map((n,i)=>`<div class="${i?'':'hoy'}"><span>${n}</span><b>${18+i}</b></div>`).join('')}</div>`+C.CAS.map((c,i)=>`<div class="row" style="height:${RH}px;grid-template-columns:${LW}px 1fr"><div class="lab">${C.casa(c[3],c[3],'',RH>60?30:22)}<b>C${i+1}</b></div><div class="tr" style="background:repeating-linear-gradient(90deg,#E5D8CA 0 1px,#FCF9F4 1px ${d}px)">${C.R.filter(r=>r[0]==i&&r[1]-18<N).map(r=>{const n=Math.min(r[2],N-(r[1]-18));return `<div class="bar" style="left:${(r[1]-18)*d+2}px;width:${n*d-4}px;background:${C.ORI[r[5]]}"><b>${r[3]}</b><span>${n*d>60?r[2]+' noches':r[2]+' n.'}</span></div>`}).join('')}</div></div>`).join('')};
+const leg=`<div class="leg">${[['w','WhatsApp'],['b','Booking'],['d','Despegar'],['a','Airbnb']].map(o=>`<span><i style="background:${C.ORI[o[0]]}"></i>${o[1]}</span>`).join('')}</div>`;
+const nav=`<nav><div class="on">📅 <span>Ocupación</span></div><div>📊 <span>Índices</span></div><div>📝 <span>Notas</span></div></nav>`;
+const head=`<header><img src="${C.logo}"><div><h1>Ocupación</h1><p>Hoy, viernes 18 de diciembre</p></div><em>＋</em></header>`;
+const hoy=`<div class="card"><h3>Hoy</h3><p>${C.casa('#4C6B3C','#4C6B3C','in',24)}Llega Luna · casita 3</p><p>${C.casa('#B8573F','#B8573F','out',24)}Se va Ferrari · casita 2</p></div>`;
+const html=`<meta charset=utf-8><style>${C.fontCss}*{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}body{width:920px;padding:30px;background:#cbbba9;color:#2b1c18}
+.cap{font:700 20px Arial;margin-bottom:10px}.scr{border:7px solid #111;border-radius:34px;background:#E2D2C0;overflow:hidden;position:relative;margin-bottom:34px}
+.v{width:380px;height:800px}.h{width:814px;height:389px}
+header{background:#1F1613;display:flex;gap:10px;align-items:center;padding:14px}header img{width:36px;height:36px;border-radius:50%}header h1{font-size:18px;color:#fff}header p{font:500 15px Caveat;color:#E3A58C}header em{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#A8442A;color:#fff;font-style:normal;font-size:20px;display:grid;place-items:center}
+.h header{padding:5px 30px}.h header img{width:28px;height:28px}.h header p{display:none}.h header em{width:28px;height:28px;font-size:17px}
+.hd{display:grid;background:#F1E7DC;text-align:center}.hd div{padding:5px 0}.hd span{display:block;font-size:10px;color:#765c50}.hd b{font-size:15px}.hd .hoy{background:#A8442A;color:#fff}.hd .hoy span{color:#fff}
+.row{display:grid;border-bottom:1px solid #E5D8CA;background:#FCF9F4}.lab{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F1E7DC;font-size:12px}.h .lab{flex-direction:row;gap:5px}
+.tr{position:relative}.bar{position:absolute;top:7px;bottom:7px;border-radius:8px;color:#fff;display:flex;flex-direction:column;justify-content:center;padding-left:6px;overflow:hidden;white-space:nowrap}.bar b{font-size:12px}.bar span{font-size:10px}.h .bar{top:4px;bottom:4px}
+.leg{display:flex;justify-content:space-around;font-size:11px;padding:9px 6px}.h .leg{justify-content:center;gap:24px;padding:5px}.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.card{background:#FCF9F4;border-radius:12px;margin:6px 12px;padding:10px 12px}.card h3{font:700 20px Caveat;color:#A8442A}.card p{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:7px}
+nav{position:absolute;bottom:0;left:0;right:0;height:58px;background:#1F1613;display:flex;color:#a8948a;font-size:18px}nav div{flex:1;text-align:center;padding-top:9px}nav span{display:block;font-size:11px}nav .on{color:#fff;border-top:3px solid #D9704A}
+.h nav{height:34px;font-size:13px}.h nav div{padding-top:7px}.h nav span{display:inline}</style>
+<div class="cap">Celu parado</div><div class="scr v">${head}${grid(7,52,366,80)}${leg}${hoy}${nav}</div>
+<div class="cap">Celu acostado (dos semanas)</div><div class="scr h">${head}${grid(14,72,800,43)}${leg}${nav}</div>`;
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:920,height:900},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'celu-ocupacion.png',fullPage:true});await b.close()})();
