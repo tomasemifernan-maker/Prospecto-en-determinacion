@@ -36,7 +36,9 @@ async function dibujarVoucher(r){
 function bloqueAlias(x,t,px,py,w){
   x.fillStyle='#A8442A';x.fillRect(px,py,w,150);
   t('ALIAS PARA TRANSFERIR',px+w/2,py+46,'700 28px Arial','#FBE3DA','center');
-  t(DATOS.alias,px+w/2,py+118,'700 66px Arial','#FFFFFF','center',w-60);
+  t(DATOS.alias,px+w/2,py+118,'700 66px Arial','#FFFFFF','center');
+  // Dónde quedó el alias, para ponerle encima texto de verdad en el PDF (así se puede copiar).
+  x.canvas.alias={cx:px+w/2,y:py+118,letra:66,ancho:x.measureText(DATOS.alias).width};
 }
 // La seña que figura: lo que ya pagó, o el 30% si todavía no pagó nada.
 const senaRecibo=r=>r.pagado>0?['Seña recibida',r.pagado]:['Seña (30%)',Math.round(r.total*0.3)];
@@ -61,24 +63,27 @@ async function dibujarRecibo(r){
   return c;
 }
 // PDF de una página con la imagen adentro, sin librerías.
-function pdfDeImagen(jpegUrl,w,h){
+function pdfDeImagen(jpegUrl,w,h,al){
   const jpg=Uint8Array.from(atob(jpegUrl.split(',')[1]),c=>c.charCodeAt(0));
   const partes=[],pos=[];let largo=0;
   const poner=d=>{const b=typeof d=='string'?new TextEncoder().encode(d):d;partes.push(b);largo+=b.length};
   const obj=(n,cuerpo)=>{pos[n]=largo;poner(n+' 0 obj\n');cuerpo();poner('\nendobj\n')};
-  const alto=Math.round(595*h/w),dib=`q 595 0 0 ${alto} 0 0 cm /I Do Q`;
+  const alto=Math.round(595*h/w),k=595/w,n=v=>v.toFixed(2);
+  // Texto invisible (3 Tr) justo sobre el alias dibujado: es lo que se selecciona al mantener apretado.
+  const dib=`q 595 0 0 ${alto} 0 0 cm /I Do Q`+(al?` BT /F ${n(al.letra*k)} Tf 3 Tr ${n((al.cx-al.ancho/2)*k)} ${n(alto-al.y*k)} Td (${DATOS.alias.replace(/[()\\]/g,'\\$&')}) Tj ET`:'');
   poner('%PDF-1.4\n');
   obj(1,()=>poner('<</Type/Catalog/Pages 2 0 R>>'));
   obj(2,()=>poner('<</Type/Pages/Kids[3 0 R]/Count 1>>'));
-  obj(3,()=>poner('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 '+alto+']/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>'));
+  obj(3,()=>poner('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 '+alto+']/Resources<</XObject<</I 4 0 R>>/Font<</F 6 0 R>>>>/Contents 5 0 R>>'));
   obj(4,()=>{poner(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);poner(jpg);poner('\nendstream')});
   obj(5,()=>poner(`<</Length ${dib.length}>>\nstream\n${dib}\nendstream`));
-  const ix=largo;poner('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(pos[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${ix}\n%%EOF`);
+  obj(6,()=>poner('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'));
+  const ix=largo;poner('xref\n0 7\n0000000000 65535 f \n'+[1,2,3,4,5,6].map(n=>String(pos[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 7/Root 1 0 R>>\nstartxref\n${ix}\n%%EOF`);
   return new Blob(partes,{type:'application/pdf'});
 }
 async function armarDoc(r,tipo){
   const c=await (tipo=='Recibo'?dibujarRecibo:dibujarVoucher)(r),img=c.toDataURL('image/jpeg',0.9);
   const nombre=(tipo+' Ayllu '+r.nombre+' '+r.llega).replace(/[^\p{L}\p{N} _-]/gu,'').trim()+'.pdf';
-  return {id:r.id,tipo,img,nombre,pdf:pdfDeImagen(img,c.width,c.height)};
+  return {id:r.id,tipo,img,nombre,pdf:pdfDeImagen(img,c.width,c.height,c.alias)};
 }
 const aBase64=blob=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.readAsDataURL(blob)});
