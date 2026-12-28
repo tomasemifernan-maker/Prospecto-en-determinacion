@@ -22,7 +22,7 @@ async function dibujarVoucher(r){
     x.fillStyle='#E5D8CA';x.fillRect(90,y+24,W-180,2);y+=76;
   }
   y+=20;x.fillStyle='#F1E7DC';x.fillRect(90,y,W-180,230);
-  [['Horario de entrada',DATOS.entrada],['Horario de salida',DATOS.salida],['Alias para la seña',DATOS.alias]].forEach(([a,v],i)=>{
+  [['Horario de llegada',DATOS.entrada],['Horario de salida',DATOS.salida],['Alias para la seña',DATOS.alias]].forEach(([a,v],i)=>{
     const py=y+62+i*66;t(a,125,py,'30px Arial','#765c50');
     if(!v){x.fillStyle='#FDE9AE';x.fillRect(W-420,py-36,295,50)}
     t(v||'A COMPLETAR',W-135,py,'700 30px Arial',v?'#2b1c18':'#5c4400','right',600)});

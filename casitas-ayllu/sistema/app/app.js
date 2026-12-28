@@ -94,35 +94,39 @@ function ficha(id,datos){
   const r=S.reservas.find(x=>x.id==id)||(datos&&{...datos,id});if(!r)return;
   const p=(a,b)=>`<p><span>${a}</span><b>${esc(b)}</b></p>`;
   $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Voucher</h1><div class="sub">${pago(r)[0]} · vino por ${ORI[r.origen]?.[0]||''}</div>
-  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}<small>${LUGAR}<br>${CONTACTO}</small></div></div>
+  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}${p('Llegada: horario',DATOS.entrada)}${p('Salida: horario',DATOS.salida)}<small>${LUGAR}<br>${CONTACTO}</small></div></div>
   <div class="caja"><h3>Datos del huésped</h3><p style="line-height:1.6">Tel: ${esc(r.tel||'—')}<br>Mail: ${esc(r.mail||'—')}<br>Ciudad: ${esc(r.ciudad||'—')}<br>Patente: ${esc(r.patente||'—')} · Mascota: ${esc(r.mascota||'—')}${r.notas?`<br>Notas: ${esc(r.notas)}`:''}</p></div>
-  <button class="btn p" style="width:100%;margin-bottom:4px" data-a="compartir" data-id="${esc(r.id)}" id="compartir" disabled>Preparando el voucher…</button><p style="font-size:12px;color:var(--gris);margin-bottom:6px">En el celu se abre compartir: elegí WhatsApp o Mail.</p><button class="btn ch" data-a="imagen" style="margin-bottom:12px">Si no abre, ver como imagen</button>
-  <p><b>Voucher como mensaje de texto:</b></p><div class="acc" style="margin:6px 0 10px">${botonesMsj(r,'vou')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="vou">Copiar</button></div>
+<p><b>Mandar voucher en PDF:</b></p><div class="acc" style="margin:6px 0 12px"><button class="btn wa vou" data-a="porWa" data-id="${esc(r.id)}" disabled>Mandar por WhatsApp</button><button class="btn p vou" data-a="porMail" data-id="${esc(r.id)}" disabled>Mandar por mail</button></div><div id="extra"></div>
   <p><b>Mandar recordatorio:</b></p><div class="acc" style="margin:6px 0 12px">${botonesMsj(r,'rec')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="rec">Copiar</button></div>
-  <div id="extra"></div><button class="btn p" data-a="editar" data-id="${esc(r.id)}">Editar</button>`;
+  <button class="btn p" data-a="editar" data-id="${esc(r.id)}">Editar</button>`;
   $('#modal').hidden=false;
-  V=null;armarVoucher(r).then(v=>{V=v;const bt=$('#compartir');if(bt&&bt.dataset.id==v.id){bt.disabled=false;bt.textContent=descargas?'📤 Mandar el PDF':'📄 Ver voucher'}});
+  V=null;armarVoucher(r).then(v=>{V=v;document.querySelectorAll('.vou[data-id]').forEach(e=>{if(e.dataset.id==v.id)e.disabled=false})});
 }
 let V=null,descargas=null;
-function verVoucher(){
-  $('#extra').innerHTML=`<div class="caja"><p><b>Mantené apretada la imagen</b> y elegí Compartir (WhatsApp o Mail) o Guardar. En la compu: clic derecho, Guardar imagen.</p><img src="${V.img}" alt="Voucher" style="width:100%;margin-top:8px;border-radius:8px"></div>`;
+// Si no se puede crear el archivo (cuenta sin ese permiso), queda la imagen para compartir a mano.
+function verImagen(){
+  $('#extra').innerHTML=`<div class="caja"><p>Desde acá no se puede crear el PDF. <b>Mantené apretada la imagen</b> y elegí Compartir.</p><img src="${V.img}" alt="Voucher" style="width:100%;margin-top:8px;border-radius:8px"></div>`;
   $('#extra').scrollIntoView({behavior:'smooth'});
 }
-async function compartir(){
-  if(!V)return;
-  if(!descargas)return verVoucher();
+// Un link de WhatsApp no puede llevar archivos: el PDF sale por el menú de compartir del celu.
+async function mandarPdf(r,por){
+  if(!V||V.id!=r.id)return;
+  if(!descargas)return verImagen();
   try{await descargas.save({filename:V.nombre,data:V.pdf})}
-  catch(e){if(e?.code!='declined'){verVoucher();toast('No se pudo abrir el PDF. Usá la imagen.')}}
+  catch(e){if(e?.code!='declined')verImagen();return}
+  const t=telWa(r.tel);
+  $('#extra').innerHTML=por=='wa'?`<div class="caja"><p>En el menú que se abre elegí <b>WhatsApp</b>. Si en vez de eso se descargó, abrí el chat y adjuntá el PDF.</p>${t?`<a class="btn wa ch" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${t}">Abrir el chat</a>`:''}</div>`:`<div class="caja"><p>En el menú que se abre elegí <b>Mail</b>. Si en vez de eso se descargó, adjuntá el PDF en un correo.${r.mail?'<br>Para: <b>'+esc(r.mail)+'</b>':''}</p></div>`;
 }
 async function copiar(t){
   try{await navigator.clipboard.writeText(t);toast('Copiado. Pegalo en el chat de WhatsApp.')}
   catch{const e=document.createElement('textarea');e.value=t;e.rows=8;($('#modal').hidden?$('#vista'):$('#hoja')).prepend(e);e.select();toast('Mantené apretado el texto para copiarlo.')}
 }
 function confirmarMail(r,tipo){
-  const asunto=tipo=='rec'?'Te esperamos en Casitas Ayllu':'Tu reserva en Casitas Ayllu',txt=(tipo=='rec'?msjRecordatorio(r):msjVoucher(r)).replace(/\*/g,'');
-  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Mandar mail</h1><div class="caja"><p>Para: <b>${esc(r.mail)}</b><br>Asunto: <b>${asunto}</b></p><pre>${esc(txt)}</pre><p>Sale desde tu cuenta de Gmail${tipo=='vou'?', con el PDF adjunto':''}.</p></div><div class="acc"><button class="btn p" data-a="enviar">Enviar ahora</button><button class="btn" data-a="cerrar">Cancelar</button></div>`;
-  $('#modal').hidden=false;confirmarMail.m={to:[r.mail.trim()],subject:asunto,body:txt};
-  if(tipo=='vou'){const m=confirmarMail.m;confirmarMail.listo=armarVoucher(r).then(async v=>{m.attachments=[{filename:v.nombre,mimeType:'application/pdf',content:await aBase64(v.pdf)}]})}else confirmarMail.listo=null;
+  const vou=tipo=='vou',asunto=vou?'Tu reserva en Casitas Ayllu':'Te esperamos en Casitas Ayllu';
+  const txt=vou?`Hola ${r.nombre.split(' ')[0]}, te mandamos adjunto el voucher de tu reserva. ¡Te esperamos! Casitas Ayllu`:msjRecordatorio(r).replace(/\*/g,'');
+  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Mandar mail</h1><div class="caja"><p>Para: <b>${esc(r.mail)}</b><br>Asunto: <b>${asunto}</b></p><pre>${esc(txt)}</pre><p>${vou?'📎 '+esc(V.nombre)+'<br>':''}Sale desde tu cuenta de Gmail.</p></div><div class="acc"><button class="btn p" data-a="enviar">Enviar ahora</button><button class="btn" data-a="cerrar">Cancelar</button></div>`;
+  $('#modal').hidden=false;const m={to:[r.mail.trim()],subject:asunto,body:txt};
+  confirmarMail.m=m;confirmarMail.listo=vou?aBase64(V.pdf).then(c=>{m.attachments=[{filename:V.nombre,mimeType:'application/pdf',content:c}]}):null;
 }
 async function enviar(b){
   if(S.demo)return toast('En el ejemplo no se mandan mails.');
@@ -154,8 +158,9 @@ document.addEventListener('click',ev=>{
     async guardarNota(){const x=S.borrador.trim();if(!x)return;if(await escribir('notas',nuevoId(),{autor:S.autor,texto:x,cuando:Date.now()})){S.borrador='';pintar()}},
     limpia(){cambiarCasita(c,{estado:'limpia',nota:''})},estado(){cambiarCasita(c,{estado:e})},
     avisado(){cambiarRes(id,{avisado:true})},cobrado(){if(b.dataset.seguro)cambiarRes(id,{pagado:r.total});else{b.dataset.seguro=1;b.textContent='Confirmar'}},
-    compartir,imagen(){if(V)verVoucher()},
-    copiarMsj(){copiar(t=='rec'?msjRecordatorio(r):msjVoucher(r))},mail(){confirmarMail(r,t)},enviar(){enviar(b)},demo
+    porWa(){mandarPdf(r,'wa')},
+    porMail(){if(mcp&&r.mail&&!S.demo&&V)confirmarMail(r,'vou');else mandarPdf(r,'mail')},
+    copiarMsj(){copiar(msjRecordatorio(r))},mail(){confirmarMail(r,t)},enviar(){enviar(b)},demo
   };
   acciones[a]?.();
 });
@@ -186,7 +191,7 @@ function arrancar(d){
 async function conectar(){
   if(!window.claude?.use){estadoBase='sin';pintar();return}
   claude.use('mcp').then(m=>mcp=m);
-  claude.use('downloads').then(d=>{descargas=d;const bt=$('#compartir');if(bt&&d&&!bt.disabled)bt.textContent='📤 Mandar el PDF'});
+  claude.use('downloads').then(d=>descargas=d);
   db=await claude.use('db');
   if(!db){estadoBase='sin';pintar();return}
   const espera=setTimeout(()=>{if(estadoBase=='cargando'){estadoBase='error';pintar()}},10000);

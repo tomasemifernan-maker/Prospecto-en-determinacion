@@ -5,7 +5,7 @@ const estiloOri=k=>{const o=ORI[k]||['','#765c50'];return `background:${o[2]||o[
 const ESTADOS={limpia:['Limpia','#4C6B3C'],sucia:['Para limpiar','#B7870F'],arreglo:['Mantenimiento','#8E2F2F']};
 const BASE={1:{pers:4,precio:80000,cocina:'Cocina a gas'},2:{pers:4,precio:80000,cocina:'Horno y anafe eléctrico'},3:{pers:2,precio:60000,cocina:'Cocina a gas'},4:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'},5:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'}};
 // Completar cuando estén confirmados (salen en el voucher).
-const DATOS={entrada:'',salida:'',alias:''};
+const DATOS={entrada:'hasta las 14 h',salida:'a las 10 h',alias:''};
 const CONTACTO='WhatsApp 354 651 3006 · @casitasayllu';
 const LUGAR='Fader y Ojeda, Santa Mónica, Santa Rosa de Calamuchita';
 const equipo=n=>['❄️ Aire acondicionado inverter frío/calor',`🍳 ${BASE[n].cocina} y heladera`,'🍽️ Vajilla y utensilios de cocina','🚿 Agua fría y caliente','🛏️ Ropa de cama','📺 Smart TV','🔥 Parrilla y parque','🚗 Cochera semicubierta','🐾 Aceptamos mascotas','🚭 No se puede fumar'];
@@ -67,19 +67,6 @@ Y mandanos:
 3. Un teléfono
 
 ¡Te esperamos! Casitas Ayllu`;
-}
-function msjVoucher(r){
-  return `*Casitas Ayllu — Voucher de reserva*
-Huésped: ${r.nombre}${r.dni?` (DNI ${r.dni})`:''}
-Casita ${r.casita} · ${r.personas} personas
-Llegada: ${larga(num(r.llega))}
-Salida: ${larga(num(r.sale))}
-Total (${noches(r)} noches): ${plata(r.total)}
-Pagado: ${plata(r.pagado)}
-Saldo: ${plata(r.total-(r.pagado||0))}
-
-${LUGAR}
-${CONTACTO}`;
 }
 function msjRecordatorio(r){
   const f=num(r.llega)-hoyN(),saldo=r.total-(r.pagado||0);
