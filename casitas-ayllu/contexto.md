@@ -181,3 +181,9 @@ Noches ocupadas aproximadas, contadas según las celdas de la planilla (sin nomb
 ## Prestaciones que se publican (de los posts de Instagram)
 - Cerca del río, vista a las sierras, parque y asador, aire frío/calor, cocina equipada (vajilla completa), ropa de cama, pet friendly, cocheras semicubiertas, Smart TV.
 - Dirección en los posts: Fader y Ojeda, Santa Mónica. Teléfono escrito como 354 651 3006.
+
+## Reservas (confirmado para el sistema de gestión)
+
+- Seña del 30%.
+- Para reservar el huésped manda: nombre completo, DNI y un teléfono.
+- No se puede fumar. Se aceptan mascotas. Parrilla.
