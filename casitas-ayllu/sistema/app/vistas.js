@@ -40,7 +40,7 @@ function kpisInicio(){
   return `<div class="kpis ini">
   <div class="kpi"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',30).repeat(lleg)}</div></div>
   <div class="kpi"><b>${van}</b><span>Salen hoy</span><div class="g">${casa('#B8573F','out',30).repeat(van)}</div></div>
-  <div class="kpi c">${dona(sem,76)}<span>Ocupación de la semana</span></div>
+  <div class="kpi c">${dona(sem,76)}<b class="pct">${sem}%</b><span>Ocupación<em> de la semana</em></span></div>
   <div class="kpi"><b>${plata(saldo)}</b><span>Por cobrar</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>${pc}% cobrado</small></div></div></div>`;
 }
 
