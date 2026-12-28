@@ -31,7 +31,10 @@ function cotizar(precio,n){
 // La salida libera el día: dos reservas pueden tocarse.
 const choca=(lista,casita,llega,sale,menosId)=>lista.filter(r=>r.id!==menosId&&r.casita==casita&&num(r.llega)<sale&&num(r.sale)>llega);
 const pago=r=>(r.pagado||0)>=(r.total||0)?['Pagado','#3F8F52']:(r.pagado||0)>0?['Debe '+plata(r.total-r.pagado),'#8a6400']:['Falta señar','#B3261E'];
-function telWa(t){let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('54'))return d;d=d.replace(/^0/,'');return '549'+d}
+function telWa(t){let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('549'))return d;if(d.startsWith('54'))d=d.slice(2);d=d.replace(/^0/,'');
+  // número argentino con 15 después de la característica: 351 15 555-1234
+  if(d.length==12)for(const i of[2,3,4])if(d.substr(i,2)=='15'){d=d.slice(0,i)+d.slice(i+2);break}
+  return '549'+d}
 
 // Tres mensajes separados: disponibilidad y precio, qué tiene, y el cierre con seña y datos.
 const cuantas=n=>n+(n==1?' noche':' noches');

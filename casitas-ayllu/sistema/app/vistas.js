@@ -91,9 +91,9 @@ estado(){
   <div class="f"><label>Precio por noche<input type="number" min="0" step="1000" data-precio="${c}" value="${precioDe(c)}"></label><label class="w2">Qué hay que arreglar o comprar<input data-nota="${c}" value="${esc(S.casitas[c]?.nota||'')}"></label></div></div>`).join('');
 },
 huespedes(){
-  const g={};for(const r of S.reservas){const k=(r.dni||r.nombre).toLowerCase();(g[k]=g[k]||[]).push(r)}
+  const g={};for(const r of S.reservas){const dni=String(r.dni||'').replace(/\D/g,''),k=dni.length>=6?dni:r.nombre.trim().toLowerCase();(g[k]=g[k]||[]).push(r)}
   const l=Object.values(g).map(v=>v.sort((a,b)=>b.llega.localeCompare(a.llega))).sort((a,b)=>a[0].nombre.localeCompare(b[0].nombre));
-  return cab('Huéspedes',l.length+' cargados')+`<div class="caja"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, DNI o teléfono"></label>${l.map(v=>{const r=v[0];return `<div class="it bus" data-t="${esc([r.nombre,r.dni,r.tel].join(' ').toLowerCase())}"><div><div><b>${esc(r.nombre)}</b><small>DNI ${esc(r.dni||'—')} · ${esc(r.tel||'sin teléfono')} · ${v.length} ${v.length==1?'reserva':'reservas'}</small></div></div><button class="btn ch" data-a="ver" data-id="${esc(r.id)}">Ver última</button></div>`}).join('')||vacio('Todavía no hay huéspedes.')}</div>`;
+  return cab('Huéspedes',l.length+' cargados')+`<div class="caja"><label>Buscar<input id="buscar" type="search" placeholder="Nombre, DNI o teléfono" value="${esc(S.buscar||'')}"></label>${l.map(v=>{const r=v[0];return `<div class="it bus" data-t="${esc([r.nombre,r.dni,r.tel].join(' ').toLowerCase())}" ${S.buscar&&![r.nombre,r.dni,r.tel].join(' ').toLowerCase().includes(S.buscar.toLowerCase())?'hidden':''}><div><div><b>${esc(r.nombre)}</b><small>DNI ${esc(r.dni||'—')} · ${esc(r.tel||'sin teléfono')} · ${v.length} ${v.length==1?'reserva':'reservas'}</small></div></div><button class="btn ch" data-a="ver" data-id="${esc(r.id)}">Ver última</button></div>`}).join('')||vacio('Todavía no hay huéspedes.')}</div>`;
 },
 reservas(){
   const h=hoyN(),f=S.reservas.filter(r=>num(r.sale)>=h).sort((a,b)=>a.llega.localeCompare(b.llega)),p=S.reservas.filter(r=>num(r.sale)<h).sort((a,b)=>b.llega.localeCompare(a.llega));

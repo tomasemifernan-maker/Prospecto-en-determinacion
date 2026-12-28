@@ -21,7 +21,7 @@ function pintar(){
   if(S.vista=='estado'&&f?.matches?.('[data-precio],[data-nota]'))return;
   $('#vista').innerHTML=VISTAS[S.vista]();
   if(sc&&$('.tabla'))$('.tabla').scrollLeft=sc;
-  if(id&&['nota','qllega','qsale'].includes(id)){const e=document.getElementById(id);e?.focus();if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}
+  if(id&&['nota','qllega','qsale','buscar'].includes(id)){const e=document.getElementById(id);e?.focus();if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}
 }
 
 // ---- guardado ----
@@ -43,7 +43,7 @@ let real=null;
 function demo(){
   if(S.demo){S.demo=false;Object.assign(S,real);pintar();return}
   real={reservas:S.reservas,casitas:S.casitas,notas:S.notas};
-  const h=hoyN(),m=(c,d,n,nombre,p,o,pg)=>{const t=cotizar(BASE[c].precio,n).total;return{id:'ej'+c+d,casita:c,llega:fecha(h+d),sale:fecha(h+d+n),nombre,personas:p,origen:o,total:t,pagado:pg=='P'?t:pg=='S'?Math.round(t*.3):0,dni:'30.000.000',tel:'3515550100',mail:'',patente:'',mascota:'',notas:''}};
+  const h=hoyN(),m=(c,d,n,nombre,p,o,pg)=>{const t=cotizar(BASE[c].precio,n).total;return{id:'ej'+c+d,casita:c,llega:fecha(h+d),sale:fecha(h+d+n),nombre,personas:p,origen:o,total:t,pagado:pg=='P'?t:pg=='S'?Math.round(t*.3):0,dni:String(30000000+c*100+d+50),tel:'3515550100',mail:'',patente:'',mascota:'',notas:''}};
   Object.assign(S,{demo:true,desde:h-1,reservas:[m(1,1,3,'Laura Gómez',3,'w','S'),m(1,6,5,'Marcos Rivas',4,'b','S'),m(2,-3,3,'Carla Ferrari',4,'b','S'),m(2,5,7,'Familia Sosa',3,'w','X'),m(3,0,2,'Pablo Luna',2,'d','P'),m(3,8,6,'Julieta Ortiz',2,'a','S'),m(4,-1,3,'Sofía Díaz',2,'i','S'),m(4,4,3,'Julián Paz',2,'b','X'),m(5,2,7,'Ana Molina',2,'t','S')],casitas:{1:{estado:'sucia'},5:{estado:'arreglo',nota:'Revisar la ducha'}},notas:[{id:'n1',autor:'Papá',texto:'Comprar dos focos para la galería.',cuando:Date.now()}]});
   pintar();
 }
@@ -52,7 +52,7 @@ function demo(){
 const cerrar=()=>{$('#modal').hidden=true;S.form=null};
 function abrirForm(r){
   const h=hoyN();
-  S.form=r?{...r}:{id:null,casita:S.vista=='casita'?S.casita:1,llega:fecha(h),sale:fecha(h+2),personas:2,origen:'w',nombre:'',dni:'',tel:'',mail:'',ciudad:'',patente:'',mascota:'',medio:'',notas:'',total:null,pagado:0,manual:false};
+  S.form=r?{...r,manual:true}:{id:null,casita:S.vista=='casita'?S.casita:1,llega:fecha(h),sale:fecha(h+2),personas:2,origen:'w',nombre:'',dni:'',tel:'',mail:'',ciudad:'',patente:'',mascota:'',medio:'',notas:'',total:null,pagado:0,manual:false};
   pintarForm();
 }
 function pintarForm(){
@@ -142,6 +142,7 @@ document.addEventListener('input',ev=>{
   const x=ev.target;
   if(x.dataset.k&&S.form){const k=x.dataset.k;S.form[k]=['casita','personas','total','pagado'].includes(k)?(x.value===''?'':+x.value):x.value;if(k=='total')S.form.manual=true;if(['casita','llega','sale'].includes(k))S.form.manual=false;if(k!='total')cuentas()}
   if(x.id=='nota')S.borrador=x.value;
+  if(x.id=='buscar')S.buscar=x.value;
   if(x.id=='buscar')document.querySelectorAll('.bus').forEach(f=>f.hidden=!f.dataset.t.includes(x.value.toLowerCase()));
 });
 document.addEventListener('change',ev=>{
