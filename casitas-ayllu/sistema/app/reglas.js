@@ -1,0 +1,80 @@
+// Datos fijos del complejo y cuentas. Todo lo que cambia se guarda en la base.
+const ORI={w:['WhatsApp','#4C6B3C'],b:['Booking','#2F5D8C'],d:['Despegar','#B8573F'],a:['Airbnb','#C25779'],i:['Instagram','#B06A12'],t:['Teléfono','#0F7C86']};
+const ESTADOS={limpia:['Limpia','#4C6B3C'],sucia:['Para limpiar','#B7870F'],arreglo:['Mantenimiento','#8E2F2F']};
+const BASE={1:{pers:4,precio:80000,cocina:'Cocina a gas'},2:{pers:4,precio:80000,cocina:'Horno y anafe eléctrico'},3:{pers:2,precio:60000,cocina:'Cocina a gas'},4:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'},5:{pers:2,precio:60000,cocina:'Horno y anafe eléctrico'}};
+const CONTACTO='WhatsApp 354 651 3006 · @casitasayllu';
+const LUGAR='Fader y Ojeda, Santa Mónica, Santa Rosa de Calamuchita';
+const equipo=n=>['❄️ Aire acondicionado inverter frío/calor',`🍳 ${BASE[n].cocina} y heladera`,'🍽️ Vajilla y utensilios de cocina','🚿 Agua fría y caliente','🛏️ Ropa de cama','📺 Smart TV','🔥 Parrilla y parque','🚗 Cochera semicubierta','🐾 Aceptamos mascotas','🚭 No se puede fumar'];
+
+const DIA=864e5;
+const num=f=>Math.round(Date.parse(f+'T00:00:00Z')/DIA);
+const fecha=n=>new Date(n*DIA).toISOString().slice(0,10);
+const hoyN=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DIA)};
+const fmt=(n,o)=>new Intl.DateTimeFormat('es-AR',{timeZone:'UTC',...o}).format(new Date(n*DIA));
+const corta=n=>fmt(n,{day:'numeric',month:'short'}).replace('.','');
+const larga=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+const plata=v=>'$'+Math.round(v||0).toLocaleString('es-AR');
+const noches=r=>num(r.sale)-num(r.llega);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Promos: más de 4 noches 10%; cada 7 noches se pagan 6. No se suman: vale la mejor para el huésped.
+function cotizar(precio,n){
+  const lleno=precio*n;let total=lleno,promo='';
+  if(n>4){total=lleno*0.9;promo='Promo más de 4 noches (10%)'}
+  const siete=precio*(n-Math.floor(n/7));
+  if(n>=7&&siete<total){total=siete;promo='Promo 7 noches, pagás 6'}
+  total=Math.round(total);
+  return {n,precio,lleno,total,desc:lleno-total,promo,sena:Math.round(total*0.3),saldo:total-Math.round(total*0.3)};
+}
+// La salida libera el día: dos reservas pueden tocarse.
+const choca=(lista,casita,llega,sale,menosId)=>lista.filter(r=>r.id!==menosId&&r.casita==casita&&num(r.llega)<sale&&num(r.sale)>llega);
+const pago=r=>(r.pagado||0)>=(r.total||0)?['Pagado','#3F8F52']:(r.pagado||0)>0?['Debe '+plata(r.total-r.pagado),'#8a6400']:['Falta señar','#B3261E'];
+function telWa(t){let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('54'))return d;d=d.replace(/^0/,'');return '549'+d}
+
+// Tres mensajes separados: disponibilidad y precio, qué tiene, y el cierre con seña y datos.
+const cuantas=n=>n+(n==1?' noche':' noches');
+function msjDisponible(casita,precio,llega,sale){
+  const c=cotizar(precio,sale-llega);
+  return `¡Hola! Gracias por escribirnos 😊
+
+La *casita ${casita}* (para ${BASE[casita].pers} personas) está disponible:
+📅 Del ${larga(llega)} al ${larga(sale)} (${cuantas(c.n)})
+
+${plata(c.precio)} x ${c.n} = ${plata(c.lleno)}${c.desc?`\n${c.promo}: -${plata(c.desc)}`:''}
+*Total: ${plata(c.total)}*`;
+}
+function msjEquipo(casita){
+  return `*La casita ${casita} tiene:*
+${equipo(casita).join('\n')}`;
+}
+function msjCierre(casita,precio,llega,sale){
+  const c=cotizar(precio,sale-llega);
+  return `¡Genial! Para dejar reservada la casita ${casita} del ${corta(llega)} al ${corta(sale)}:
+
+*Seña (30%): ${plata(c.sena)}*
+Saldo al llegar: ${plata(c.saldo)}
+
+Y mandanos:
+1. Nombre completo
+2. DNI
+3. Un teléfono
+
+¡Te esperamos! Casitas Ayllu`;
+}
+function msjVoucher(r){
+  return `*Casitas Ayllu — Voucher de reserva*
+Huésped: ${r.nombre}${r.dni?` (DNI ${r.dni})`:''}
+Casita ${r.casita} · ${r.personas} personas
+Llegada: ${larga(num(r.llega))}
+Salida: ${larga(num(r.sale))}
+Total (${noches(r)} noches): ${plata(r.total)}
+Pagado: ${plata(r.pagado)}
+Saldo: ${plata(r.total-(r.pagado||0))}
+
+${LUGAR}
+${CONTACTO}`;
+}
+function msjRecordatorio(r){
+  const f=num(r.llega)-hoyN(),saldo=r.total-(r.pagado||0);
+  return `Hola ${r.nombre.split(' ')[0]}, ${f>1?`¡faltan ${f} días!`:f==1?'¡mañana es el día!':'¡hoy es el día!'} Te esperamos el ${larga(num(r.llega))} en la casita ${r.casita}, en ${LUGAR}.${saldo>0?` Recordá que queda un saldo de ${plata(saldo)}.`:''} Cualquier cosa escribinos al 354 651 3006.`;
+}

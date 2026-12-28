@@ -1,0 +1,175 @@
+// Estado, guardado y clics.
+const NAV=[['ocupacion','📅','Ocupación'],['casita','🏠','Por casita'],['hoy','🛎️','Hoy'],['indices','📊','Índices'],['notas','📝','Notas'],['reservas','📋','Reservas'],['huespedes','👥','Huéspedes'],['cobros','💰','Cobros'],['estado','🧹','Casitas']];
+const hot=window.claude?.hot;
+const S={vista:'ocupacion',reservas:[],casitas:{},notas:[],desde:hoyN()-1,casita:3,consulta:{llega:'',sale:''},mes:fecha(hoyN()).slice(0,7),borrador:'',autor:'Tomás',demo:false,form:null};
+let db=null,mcp=null,estadoBase='cargando';
+const $=s=>document.querySelector(s);
+const estadoDe=c=>S.casitas[c]?.estado||'limpia';
+const precioDe=c=>S.casitas[c]?.precio??BASE[c].precio;
+
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3800)}
+function pintarNav(){$('#nav').innerHTML=`<div class="lg"><img src="logo.png" alt=""><div><b>Ayllu</b><small>Reservas</small></div></div>`+NAV.map(n=>`<button class="${S.vista==n[0]?'on':''}" data-a="vista" data-v="${n[0]}"><span>${n[1]}</span><span>${n[2]}</span></button>`).join('')}
+function pintarAviso(){
+  const t=S.demo?'Estás viendo datos de ejemplo. Nada de esto se guarda.':estadoBase=='cargando'?'Cargando…':estadoBase=='sin'?'Acá no se pueden guardar datos. Abrí el link con tu cuenta de Claude.':estadoBase=='error'?'No se pudieron leer los datos. Si te compartieron el sistema, pedí permiso de editor.':!S.reservas.length?'Todavía no hay reservas cargadas.':'';
+  const b=S.demo?'<button class="btn ch" data-a="demo">Salir del ejemplo</button>':!S.reservas.length&&estadoBase!='cargando'?'<button class="btn ch" data-a="demo">Ver con datos de ejemplo</button>':'';
+  $('#aviso').innerHTML=t?`<div class="av"><span>${t}</span>${b}</div>`:'';
+}
+function pintar(){
+  pintarNav();pintarAviso();
+  const f=document.activeElement,id=f&&f.id,pos=f&&f.selectionStart,sc=$('.tabla')?.scrollLeft;
+  // no pisar un campo que se está escribiendo en la lista de casitas
+  if(S.vista=='estado'&&f?.matches?.('[data-precio],[data-nota]'))return;
+  $('#vista').innerHTML=VISTAS[S.vista]();
+  if(sc&&$('.tabla'))$('.tabla').scrollLeft=sc;
+  if(id&&['nota','qllega','qsale'].includes(id)){const e=document.getElementById(id);e?.focus();if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}
+}
+
+// ---- guardado ----
+const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function escribir(col,id,datos){
+  if(S.demo){aplicar(col,id,datos);pintar();return true}
+  if(!db){toast('No se puede guardar desde acá.');return false}
+  try{const ref=db.doc(col+'/'+id);datos?await ref.set(datos):await ref.delete();return true}
+  catch(e){toast(e?.code=='permission_denied'||/denied|permission/i.test(e?.message)?'No tenés permiso para cambiar. Pedí que te pongan como editor.':'No se guardó. Probá de nuevo.');return false}
+}
+function aplicar(col,id,d){
+  if(col=='casitas'){S.casitas={...S.casitas,[id]:d};return}
+  const l=S[col].filter(x=>x.id!==id);if(d)l.push({...d,id});S[col]=l;
+}
+const cambiarCasita=(c,cambio)=>escribir('casitas',String(c),{estado:estadoDe(c),precio:precioDe(c),nota:S.casitas[c]?.nota||'',...cambio});
+const cambiarRes=(id,cambio)=>{const r=S.reservas.find(x=>x.id==id);if(!r)return;const{id:_,...d}=r;return escribir('reservas',id,{...d,...cambio})};
+
+let real=null;
+function demo(){
+  if(S.demo){S.demo=false;Object.assign(S,real);pintar();return}
+  real={reservas:S.reservas,casitas:S.casitas,notas:S.notas};
+  const h=hoyN(),m=(c,d,n,nombre,p,o,pg)=>{const t=cotizar(BASE[c].precio,n).total;return{id:'ej'+c+d,casita:c,llega:fecha(h+d),sale:fecha(h+d+n),nombre,personas:p,origen:o,total:t,pagado:pg=='P'?t:pg=='S'?Math.round(t*.3):0,dni:'30.000.000',tel:'3515550100',mail:'',patente:'',mascota:'',notas:''}};
+  Object.assign(S,{demo:true,desde:h-1,reservas:[m(1,1,3,'Laura Gómez',3,'w','S'),m(1,6,5,'Marcos Rivas',4,'b','S'),m(2,-3,3,'Carla Ferrari',4,'b','S'),m(2,5,7,'Familia Sosa',3,'w','X'),m(3,0,2,'Pablo Luna',2,'d','P'),m(3,8,6,'Julieta Ortiz',2,'a','S'),m(4,-1,3,'Sofía Díaz',2,'i','S'),m(4,4,3,'Julián Paz',2,'b','X'),m(5,2,7,'Ana Molina',2,'t','S')],casitas:{1:{estado:'sucia'},5:{estado:'arreglo',nota:'Revisar la ducha'}},notas:[{id:'n1',autor:'Papá',texto:'Comprar dos focos para la galería.',cuando:Date.now()}]});
+  pintar();
+}
+
+// ---- reserva: ficha, formulario y voucher ----
+const cerrar=()=>{$('#modal').hidden=true;S.form=null};
+function abrirForm(r){
+  const h=hoyN();
+  S.form=r?{...r}:{id:null,casita:S.vista=='casita'?S.casita:1,llega:fecha(h),sale:fecha(h+2),personas:2,origen:'w',nombre:'',dni:'',tel:'',mail:'',ciudad:'',patente:'',mascota:'',medio:'',notas:'',total:null,pagado:0,manual:false};
+  pintarForm();
+}
+function pintarForm(){
+  const r=S.form,v=k=>esc(r[k]??'');
+  const inp=(k,l,extra='',cls='')=>`<label class="${cls}">${l}<input data-k="${k}" id="f_${k}" value="${v(k)}" ${extra}></label>`;
+  const sel=(k,l,ops)=>`<label>${l}<select data-k="${k}" id="f_${k}">${ops.map(([o,t])=>`<option value="${o}" ${String(r[k])==String(o)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>${r.id?'Editar reserva':'Nueva reserva'}</h1><form id="form" novalidate>
+  <div class="sec" style="--c:#2F5D8C"><h3>1 · Estadía</h3><div class="f">${sel('casita','Casita',[1,2,3,4,5].map(c=>[c,`Casita ${c} (para ${BASE[c].pers})`]))}${inp('llega','Llegada','type="date"')}${inp('sale','Salida','type="date"')}${inp('personas','Personas','type="number" min="1" max="6"')}${sel('origen','Vino por',Object.entries(ORI).map(([k,o])=>[k,o[0]]))}<label>Noches<input id="f_noches" disabled></label></div></div>
+  <div class="sec" style="--c:#4C6B3C"><h3>2 · Huésped</h3><div class="f">${inp('nombre','Nombre completo','autocomplete="off"','w2')}${inp('dni','DNI','inputmode="numeric"')}${inp('tel','Teléfono','type="tel"')}${inp('mail','Mail','type="email"','w2')}${inp('ciudad','Ciudad')}${inp('patente','Patente del auto')}${inp('mascota','Mascota')}</div></div>
+  <div class="sec" style="--c:#8a6400"><h3>3 · Pago</h3><div class="f">${inp('total','Total','type="number" min="0"')}${inp('pagado','Pagado hasta ahora','type="number" min="0"')}${inp('medio','Cómo pagó')}</div><p id="cuenta" style="margin-top:8px;line-height:1.5"></p><div class="acc" style="margin-top:6px"><button type="button" class="btn ch" data-a="pusoSena">Ya pagó la seña</button><button type="button" class="btn ch" data-a="pusoTodo">Pagó todo</button><button type="button" class="btn ch" data-a="calc">Volver a calcular con promo</button></div></div>
+  <div class="sec" style="--c:#C25779"><h3>4 · Notas</h3><textarea data-k="notas" id="f_notas" rows="2" aria-label="Notas">${v('notas')}</textarea></div>
+  <p id="error" class="no" hidden></p><div class="acc"><button type="submit" class="btn p">Guardar reserva</button>${r.id?'<button type="button" class="btn" data-a="borrar">Borrar reserva</button>':''}</div></form>`;
+  $('#modal').hidden=false;cuentas();
+}
+function cuentas(){
+  const r=S.form,n=r.llega&&r.sale?noches(r):0,k=n>0?cotizar(precioDe(r.casita),n):null;
+  if(k&&!r.manual)r.total=k.total;
+  $('#f_total').value=r.total??'';$('#f_noches').value=n>0?n:'—';
+  $('#cuenta').innerHTML=k?`${plata(k.precio)} x ${n} = ${plata(k.lleno)}${k.desc?` · ${k.promo}: -${plata(k.desc)}`:''}<br>Seña 30%: <b>${plata(Math.round((r.total||0)*.3))}</b> · Saldo: <b>${plata((r.total||0)-(+r.pagado||0))}</b>`:'';
+}
+async function guardar(){
+  const r=S.form,err=t=>{const e=$('#error');e.textContent=t;e.hidden=false};
+  if(!r.nombre.trim())return err('Falta el nombre.');
+  if(!r.llega||!r.sale||noches(r)<1)return err('La salida tiene que ser después de la llegada.');
+  const x=choca(S.reservas,r.casita,num(r.llega),num(r.sale),r.id);
+  if(x.length)return err(`La casita ${r.casita} ya está ocupada: ${x[0].nombre}, ${corta(num(x[0].llega))} al ${corta(num(x[0].sale))}.`);
+  if(r.personas>BASE[r.casita].pers)return err(`La casita ${r.casita} es para ${BASE[r.casita].pers} personas.`);
+  const{id,...d}=r;d.casita=+d.casita;d.personas=+d.personas||1;d.total=+d.total||0;d.pagado=+d.pagado||0;d.nombre=d.nombre.trim();
+  const nid=id||nuevoId();
+  if(await escribir('reservas',nid,d)){S.form=null;ficha(nid,d);toast('Reserva guardada')}
+}
+function ficha(id,datos){
+  const r=S.reservas.find(x=>x.id==id)||(datos&&{...datos,id});if(!r)return;
+  const p=(a,b)=>`<p><span>${a}</span><b>${esc(b)}</b></p>`;
+  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Voucher</h1><div class="sub">${pago(r)[0]} · vino por ${ORI[r.origen]?.[0]||''}</div>
+  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}<small>${LUGAR}<br>${CONTACTO}</small></div></div>
+  <div class="caja"><h3>Datos del huésped</h3><p style="line-height:1.6">Tel: ${esc(r.tel||'—')}<br>Mail: ${esc(r.mail||'—')}<br>Ciudad: ${esc(r.ciudad||'—')}<br>Patente: ${esc(r.patente||'—')} · Mascota: ${esc(r.mascota||'—')}${r.notas?`<br>Notas: ${esc(r.notas)}`:''}</p></div>
+  <p><b>Mandar voucher:</b></p><div class="acc" style="margin:6px 0 10px">${botonesMsj(r,'vou')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="vou">Copiar</button></div>
+  <p><b>Mandar recordatorio:</b></p><div class="acc" style="margin:6px 0 12px">${botonesMsj(r,'rec')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="rec">Copiar</button></div>
+  <div id="extra"></div><button class="btn p" data-a="editar" data-id="${esc(r.id)}">Editar</button>`;
+  $('#modal').hidden=false;
+}
+async function copiar(t){
+  try{await navigator.clipboard.writeText(t);toast('Copiado. Pegalo en el chat de WhatsApp.')}
+  catch{const e=document.createElement('textarea');e.value=t;e.rows=8;($('#modal').hidden?$('#vista'):$('#hoja')).prepend(e);e.select();toast('Mantené apretado el texto para copiarlo.')}
+}
+function confirmarMail(r,tipo){
+  const asunto=tipo=='rec'?'Te esperamos en Casitas Ayllu':'Tu reserva en Casitas Ayllu',txt=(tipo=='rec'?msjRecordatorio(r):msjVoucher(r)).replace(/\*/g,'');
+  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Mandar mail</h1><div class="caja"><p>Para: <b>${esc(r.mail)}</b><br>Asunto: <b>${asunto}</b></p><pre>${esc(txt)}</pre><p>Sale desde tu cuenta de Gmail.</p></div><div class="acc"><button class="btn p" data-a="enviar">Enviar ahora</button><button class="btn" data-a="cerrar">Cancelar</button></div>`;
+  $('#modal').hidden=false;confirmarMail.m={to:[r.mail.trim()],subject:asunto,body:txt};
+}
+async function enviar(b){
+  if(S.demo)return toast('En el ejemplo no se mandan mails.');
+  if(!mcp)return toast('El mail no está disponible en esta cuenta. Usá WhatsApp o Copiar.');
+  b.disabled=true;
+  try{await mcp.callTool('Gmail','send_message',confirmarMail.m);cerrar();toast('Mail enviado.')}
+  catch(e){b.disabled=false;toast('No se pudo mandar. Revisá que Gmail esté conectado, y mirá en Enviados antes de reintentar.')}
+}
+
+// ---- clics ----
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;
+  const{a,id,c,n,v,t,e}=b.dataset,r=S.reservas.find(x=>x.id==id);
+  const acciones={
+    vista(){S.vista=v;cerrar();pintar();scrollTo(0,0)},
+    casita(){S.casita=+c;S.vista='casita';if(S.consulta.llega)S.mes=S.consulta.llega.slice(0,7);pintar();scrollTo(0,0)},
+    mover(){S.desde+=+n;pintar()},hoy(){S.desde=hoyN()-1;pintar()},
+    mes(){const d=new Date(S.mes+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+ +n);S.mes=d.toISOString().slice(0,7);pintar()},
+    dia(){const q=S.consulta,x=fecha(+n);if(!q.llega||q.sale||x<=q.llega){q.llega=x;q.sale=''}else q.sale=x;pintar()},
+    copiar(){const q=S.consulta,k=[S.casita,precioDe(S.casita),q.llega&&num(q.llega),q.sale&&num(q.sale)];copiar(t=='tiene'?msjEquipo(S.casita):t=='cierre'?msjCierre(...k):msjDisponible(...k))},
+    reservar(){abrirForm();Object.assign(S.form,{casita:S.casita,llega:S.consulta.llega,sale:S.consulta.sale,personas:BASE[S.casita].pers});pintarForm()},
+    nueva(){abrirForm()},editar(){abrirForm(r)},ver(){ficha(id)},cerrar,
+    pusoSena(){S.form.pagado=Math.round((S.form.total||0)*.3);$('#f_pagado').value=S.form.pagado;cuentas()},
+    pusoTodo(){S.form.pagado=S.form.total||0;$('#f_pagado').value=S.form.pagado;cuentas()},
+    calc(){S.form.manual=false;cuentas()},
+    borrar(){if(b.dataset.seguro){escribir('reservas',S.form.id,null).then(ok=>{if(ok){cerrar();toast('Reserva borrada')}})}else{b.dataset.seguro=1;b.textContent='Tocá otra vez para borrar'}},
+    borrarNota(){if(b.dataset.seguro)escribir('notas',id,null);else{b.dataset.seguro=1;b.textContent='¿Seguro?'}},
+    async guardarNota(){const x=S.borrador.trim();if(!x)return;if(await escribir('notas',nuevoId(),{autor:S.autor,texto:x,cuando:Date.now()})){S.borrador='';pintar()}},
+    limpia(){cambiarCasita(c,{estado:'limpia',nota:''})},estado(){cambiarCasita(c,{estado:e})},
+    avisado(){cambiarRes(id,{avisado:true})},cobrado(){if(b.dataset.seguro)cambiarRes(id,{pagado:r.total});else{b.dataset.seguro=1;b.textContent='Confirmar'}},
+    copiarMsj(){copiar(t=='rec'?msjRecordatorio(r):msjVoucher(r))},mail(){confirmarMail(r,t)},enviar(){enviar(b)},demo
+  };
+  acciones[a]?.();
+});
+document.addEventListener('submit',e=>{e.preventDefault();guardar()});
+document.addEventListener('input',ev=>{
+  const x=ev.target;
+  if(x.dataset.k&&S.form){const k=x.dataset.k;S.form[k]=['casita','personas','total','pagado'].includes(k)?(x.value===''?'':+x.value):x.value;if(k=='total')S.form.manual=true;if(['casita','llega','sale'].includes(k))S.form.manual=false;if(k!='total')cuentas()}
+  if(x.id=='nota')S.borrador=x.value;
+  if(x.id=='buscar')document.querySelectorAll('.bus').forEach(f=>f.hidden=!f.dataset.t.includes(x.value.toLowerCase()));
+});
+document.addEventListener('change',ev=>{
+  const x=ev.target;
+  if(x.id=='qllega'||x.id=='qsale'){S.consulta[x.id.slice(1)]=x.value;if(x.id=='qllega'&&x.value)S.mes=x.value.slice(0,7);pintar()}
+  if(x.id=='autor')S.autor=x.value;
+  if(x.dataset.precio&&+x.value>0)cambiarCasita(x.dataset.precio,{precio:+x.value});
+  if(x.dataset.nota)cambiarCasita(x.dataset.nota,{nota:x.value});
+});
+let ancho=innerWidth,alto=innerHeight;
+addEventListener('resize',()=>{if(Math.abs(innerWidth-ancho)>20||Math.abs(innerHeight-alto)>150){ancho=innerWidth;alto=innerHeight;pintar()}});
+
+// ---- arranque ----
+hot?.snapshot(()=>({vista:S.vista,form:S.form,borrador:S.borrador,consulta:S.consulta,casita:S.casita,autor:S.autor}));
+function arrancar(d){
+  Object.assign(S,Object.fromEntries(Object.entries(d||{}).filter(([,v])=>v!=null)));
+  pintar();if(S.form)pintarForm();conectar();
+}
+async function conectar(){
+  if(!window.claude?.use){estadoBase='sin';pintar();return}
+  claude.use('mcp').then(m=>mcp=m);
+  db=await claude.use('db');
+  if(!db){estadoBase='sin';pintar();return}
+  const espera=setTimeout(()=>{if(estadoBase=='cargando'){estadoBase='error';pintar()}},10000);
+  for(const col of['reservas','casitas','notas'])db.collection(col).onSnapshot(s=>{
+    clearTimeout(espera);estadoBase='bien';
+    const docs=s.docs.map(x=>({...x.data(),id:x.id})),val=col=='casitas'?Object.fromEntries(docs.map(x=>[x.id,x])):docs;
+    if(S.demo)real[col]=val;else{S[col]=val;pintar()}
+  },()=>{clearTimeout(espera);estadoBase='error';pintar()});
+}
+hot?.ready?hot.ready(arrancar):arrancar(hot?.data);
