@@ -99,36 +99,40 @@ function ficha(id,datos){
   const r=S.reservas.find(x=>x.id==id)||(datos&&{...datos,id});if(!r)return;
   const p=(a,b)=>`<p><span>${a}</span><b>${esc(b)}</b></p>`;
   $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Voucher</h1><div class="sub">${pago(r)[0]} · vino por ${ORI[r.origen]?.[0]||''}</div>
-  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}${p('Llegada: horario',DATOS.entrada)}${p('Salida: horario',DATOS.salida)}<small>${LUGAR}<br>${CONTACTO}</small></div></div>
+  <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}${p('Llegada: horario',DATOS.entrada)}${p('Salida: horario',DATOS.salida)}<div class="alias"><span>Alias para transferir</span><b>${esc(DATOS.alias)}</b></div><small>${LUGAR}<br>${CONTACTO}</small></div></div>
   <div class="caja"><h3>Datos del huésped</h3><p style="line-height:1.6">Tel: ${esc(r.tel||'—')}<br>Mail: ${esc(r.mail||'—')}<br>Ciudad: ${esc(r.ciudad||'—')}<br>Patente: ${esc(r.patente||'—')} · Mascota: ${esc(r.mascota||'—')}${r.notas?`<br>Notas: ${esc(r.notas)}`:''}</p></div>
-<p><b>Mandar voucher en PDF:</b></p><div class="acc" style="margin:6px 0 12px"><button class="btn wa vou" data-a="porWa" data-id="${esc(r.id)}" disabled>Mandar por WhatsApp</button><button class="btn p vou" data-a="porMail" data-id="${esc(r.id)}" disabled>Mandar por mail</button></div><div id="extra"></div>
+<p><b>Mandar recibo en PDF</b> (antes del voucher):</p><div class="caja" style="margin:6px 0"><p style="line-height:1.6">Noches: <b>${noches(r)}</b> · Personas: <b>${r.personas}</b><br>Total: <b>${plata(r.total)}</b> · ${senaRecibo(r)[0]}: <b>${plata(senaRecibo(r)[1])}</b><br>Alias: <b>${esc(DATOS.alias)}</b></p></div><div class="acc" style="margin:6px 0 12px"><button class="btn wa doc" data-a="reciboWa" data-doc="Recibo" data-id="${esc(r.id)}" disabled>Recibo por WhatsApp</button><button class="btn p doc" data-a="reciboMail" data-doc="Recibo" data-id="${esc(r.id)}" disabled>Recibo por mail</button></div>
+<p><b>Mandar voucher en PDF:</b></p><div class="acc" style="margin:6px 0 12px"><button class="btn wa doc" data-doc="Voucher" data-a="porWa" data-id="${esc(r.id)}" disabled>Mandar por WhatsApp</button><button class="btn p doc" data-doc="Voucher" data-a="porMail" data-id="${esc(r.id)}" disabled>Mandar por mail</button></div><div id="extra"></div>
   <p><b>Mandar recordatorio:</b></p><div class="acc" style="margin:6px 0 12px">${botonesMsj(r,'rec')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="rec">Copiar</button></div>
   <button class="btn p" data-a="editar" data-id="${esc(r.id)}">Editar</button>`;
   $('#modal').hidden=false;
-  V=null;armarVoucher(r).then(v=>{V=v;document.querySelectorAll('.vou[data-id]').forEach(e=>{if(e.dataset.id==v.id)e.disabled=false})});
+  DOCS={};for(const t of ['Voucher','Recibo'])armarDoc(r,t).then(v=>{DOCS[t]=v;document.querySelectorAll('.doc').forEach(e=>{if(e.dataset.id==v.id&&e.dataset.doc==t)e.disabled=false})});
 }
-let V=null,descargas=null;
+let DOCS={},V=null,descargas=null; // V: el último documento que se mandó
 // Si no se puede crear el archivo (cuenta sin ese permiso), queda la imagen para compartir a mano.
 function verImagen(){
-  $('#extra').innerHTML=`<div class="caja"><p>Desde acá no se puede crear el PDF. <b>Mantené apretada la imagen</b> y elegí Compartir.</p><img src="${V.img}" alt="Voucher" style="width:100%;margin-top:8px;border-radius:8px"></div>`;
+  $('#extra').innerHTML=`<div class="caja"><p>Desde acá no se puede crear el PDF. <b>Mantené apretada la imagen</b> y elegí Compartir.</p><img src="${V.img}" alt="${V.tipo}" style="width:100%;margin-top:8px;border-radius:8px"></div>`;
   $('#extra').scrollIntoView({behavior:'smooth'});
 }
 // Un link de WhatsApp no puede llevar archivos: el PDF sale por el menú de compartir del celu.
-async function mandarPdf(r,por){
-  if(!V||V.id!=r.id)return;
+async function mandarPdf(r,por,tipo){
+  V=DOCS[tipo];if(!V||V.id!=r.id)return;
   if(!descargas)return verImagen();
   try{await descargas.save({filename:V.nombre,data:V.pdf})}
   catch(e){if(e?.code!='declined')verImagen();return}
   const t=telWa(r.tel);
   $('#extra').innerHTML=por=='wa'?`<div class="caja"><p>En el menú que se abre elegí <b>WhatsApp</b>. Si en vez de eso se descargó, abrí el chat y adjuntá el PDF.</p>${t?`<a class="btn wa ch" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${t}">Abrir el chat</a>`:''}</div>`:`<div class="caja"><p>En el menú que se abre elegí <b>Mail</b>. Si en vez de eso se descargó, adjuntá el PDF en un correo.${r.mail?'<br>Para: <b>'+esc(r.mail)+'</b>':''}</p></div>`;
 }
+function porCorreo(r,tipo){
+  if(mcp&&r.mail&&!S.demo&&DOCS[tipo]?.id==r.id){V=DOCS[tipo];confirmarMail(r,tipo)}else mandarPdf(r,'mail',tipo);
+}
 async function copiar(t){
   try{await navigator.clipboard.writeText(t);toast('Copiado. Pegalo en el chat de WhatsApp.')}
   catch{const e=document.createElement('textarea');e.value=t;e.rows=8;($('#modal').hidden?$('#vista'):$('#hoja')).prepend(e);e.select();toast('Mantené apretado el texto para copiarlo.')}
 }
 function confirmarMail(r,tipo){
-  const vou=tipo=='vou',asunto=vou?'Tu reserva en Casitas Ayllu':'Te esperamos en Casitas Ayllu';
-  const txt=vou?`Hola ${r.nombre.split(' ')[0]}, te mandamos adjunto el voucher de tu reserva. ¡Te esperamos! Casitas Ayllu`:msjRecordatorio(r).replace(/\*/g,'');
+  const vou=tipo=='Voucher'||tipo=='Recibo',asunto=tipo=='Recibo'?'Tu recibo de Casitas Ayllu':vou?'Tu reserva en Casitas Ayllu':'Te esperamos en Casitas Ayllu';
+  const txt=tipo=='Recibo'?`Hola ${r.nombre.split(' ')[0]}, te mandamos adjunto el recibo con el total, la seña y el alias. Casitas Ayllu`:vou?`Hola ${r.nombre.split(' ')[0]}, te mandamos adjunto el voucher de tu reserva. ¡Te esperamos! Casitas Ayllu`:msjRecordatorio(r).replace(/\*/g,'');
   $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Mandar mail</h1><div class="caja"><p>Para: <b>${esc(r.mail)}</b><br>Asunto: <b>${asunto}</b></p><pre>${esc(txt)}</pre><p>${vou?'📎 '+esc(V.nombre)+'<br>':''}Sale desde tu cuenta de Gmail.</p></div><div class="acc"><button class="btn p" data-a="enviar">Enviar ahora</button><button class="btn" data-a="cerrar">Cancelar</button></div>`;
   $('#modal').hidden=false;const m={to:[r.mail.trim()],subject:asunto,body:txt};
   confirmarMail.m=m;confirmarMail.listo=vou?aBase64(V.pdf).then(c=>{m.attachments=[{filename:V.nombre,mimeType:'application/pdf',content:c}]}):null;
@@ -163,8 +167,8 @@ document.addEventListener('click',ev=>{
     async guardarNota(){const x=S.borrador.trim();if(!x)return;if(await escribir('notas',nuevoId(),{autor:S.autor,texto:x,cuando:Date.now()})){S.borrador='';pintar()}},
     limpia(){cambiarCasita(c,{estado:'limpia',nota:''})},estado(){cambiarCasita(c,{estado:e})},
     avisado(){cambiarRes(id,{avisado:true})},cobrado(){if(b.dataset.seguro)cambiarRes(id,{pagado:r.total});else{b.dataset.seguro=1;b.textContent='Confirmar'}},
-    porWa(){mandarPdf(r,'wa')},
-    porMail(){if(mcp&&r.mail&&!S.demo&&V)confirmarMail(r,'vou');else mandarPdf(r,'mail')},
+    porWa(){mandarPdf(r,'wa','Voucher')},reciboWa(){mandarPdf(r,'wa','Recibo')},
+    porMail(){porCorreo(r,'Voucher')},reciboMail(){porCorreo(r,'Recibo')},
     copiarMsj(){copiar(msjRecordatorio(r))},mail(){confirmarMail(r,t)},enviar(){enviar(b)},demo
   };
   acciones[a]?.();

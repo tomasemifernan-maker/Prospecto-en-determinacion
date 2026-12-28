@@ -192,4 +192,4 @@ Noches ocupadas aproximadas, contadas según las celdas de la planilla (sin nomb
 - Alias para la seña: casitasayllu.
 - Pendiente: confirmar que la promo es desde 5 noches.
 
-- Horarios: llegada hasta las 14 h, salida a las 10 h. El voucher se manda siempre en PDF.
+- Horarios: llegada hasta las 14HS, salida a las 10HS. El voucher se manda siempre en PDF, con el alias aparte y destacado. Antes del voucher se manda un recibo en PDF (noches, personas, total, seña y alias).
