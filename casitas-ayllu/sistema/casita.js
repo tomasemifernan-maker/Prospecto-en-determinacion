@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');const C=require('./comun');
+const occ={20:['Luna','d'],21:['Luna','d'],26:['Ortiz','a'],27:['Ortiz','a'],28:['Ortiz','a'],29:['Ortiz','a'],30:['Ortiz','a'],31:['Ortiz','a']};
+const cal=(sel,bad)=>{let h=['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(d=>`<s>${d}</s>`).join('')+'<i></i>';for(let n=1;n<=31;n++){const o=occ[n];let cls=n<18?'past':o?'occ':'free';if(sel.includes(n))cls+=bad?' bad':' sel';h+=`<i class="${cls}" ${o&&n>=18?`style="background:${C.ORI[o[1]]}"`:''}><b>${n}</b>${n>=18?`<u>${o?o[0]:sel.includes(n)?'elegida':'libre'}</u>`:''}</i>`}return `<div class="cal">${h}</div>`};
+const chips=`<div class="chips">${[1,2,3,4,5].map(i=>`<span class="${i==3?'on':''}">Casita ${i}</span>`).join('')}<span class="all">Todas</span></div>`;
+const scr=(sel,bad,panel)=>`<div class="scr"><header><img src="${C.logo}"><h1>Casita 3</h1><p>2 personas · $60.000 la noche</p></header>${chips}<div class="body"><div class="left"><div class="mes"><b>‹</b> Diciembre 2026 <b>›</b></div>${cal(sel,bad)}</div><div class="right">${panel}</div></div></div>`;
+const campos=(a,b)=>`<h3>¿Está libre?</h3><div class="f"><label>Llega<div>${a}</div></label><label>Se va<div>${b}</div></label></div>`;
+const ok=campos('mar 22 dic','vie 25 dic')+`<div class="res si"><b>✓ Libre</b>3 noches · $180.000<br>Seña $54.000</div><div class="btn wa">Copiar respuesta para WhatsApp</div><div class="btn">Reservar estas fechas</div>`;
+const no=campos('sáb 26 dic','lun 28 dic')+`<div class="res no"><b>✕ Ocupada</b>Está Ortiz del 26 al 1 ene</div><div class="alt">${C.casa('#4C6B3C','#4C6B3C','',26)}<span><b>Casita 4 sí está libre</b>2 noches · $120.000</span></div><div class="btn wa">Ofrecer la casita 4</div>`;
+const html=`<meta charset=utf-8><style>${C.fontCss}*{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}body{width:874px;padding:30px;background:#cbbba9;color:#2b1c18}.cap{font:700 20px Arial;margin-bottom:10px}
+.scr{width:814px;height:400px;border:7px solid #111;border-radius:34px;background:#E2D2C0;overflow:hidden;margin-bottom:30px}
+header{background:#1F1613;color:#fff;display:flex;gap:10px;align-items:center;padding:6px 30px}header img{width:28px;height:28px;border-radius:50%}header h1{font-size:17px}header p{font-size:12px;color:#E3A58C}
+.chips{display:flex;gap:6px;padding:7px 18px}.chips span{padding:6px 14px;border-radius:20px;background:#FCF9F4;font-size:12.5px;font-weight:700;color:#765c50}.chips .on{background:#A8442A;color:#fff}.chips .all{margin-left:auto}
+.body{display:grid;grid-template-columns:1fr 270px;gap:10px;padding:0 18px}.left,.right{background:#FCF9F4;border-radius:12px;padding:8px 10px;height:300px}
+.mes{text-align:center;font-weight:700;font-size:13px;margin-bottom:4px}.mes b{color:#A8442A;font-size:18px;padding:0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal s{text-decoration:none;text-align:center;font-size:10px;color:#765c50}.cal i{font-style:normal;height:47px;border-radius:7px;text-align:center;padding-top:7px}.cal b{display:block;font-size:14px}.cal u{text-decoration:none;font-size:9.5px}
+.past{color:#c3b3a5}.free{background:#DCEFDF;color:#1F6B35}.occ{color:#fff}.sel{background:#2E7D4F;color:#fff;outline:3px solid #14502c;outline-offset:-3px}.bad{outline:3px solid #B3261E;outline-offset:-3px}
+h3{font:700 20px Caveat;color:#A8442A}.f{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 8px}label{font-size:11px;color:#765c50}label div{border:1px solid #D5C3B2;border-radius:8px;background:#fff;padding:7px;font-size:12.5px;color:#2b1c18}
+.res{border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45}.res b{display:block;font-size:18px}.si{background:#DCEFDF;color:#1F6B35}.no{background:#F8DEDC;color:#8E2F2F}
+.alt{display:flex;gap:9px;align-items:center;margin-top:10px;font-size:12.5px}.alt b{display:block;font-size:13.5px}
+.btn{margin-top:8px;border:2px solid #A8442A;color:#A8442A;border-radius:9px;padding:8px;text-align:center;font-weight:700;font-size:12.5px}.wa{background:#2E7D4F;border-color:#2E7D4F;color:#fff}</style>
+<div class="cap">Te piden la casita 3 y está libre</div>${scr([22,23,24],false,ok)}<div class="cap">Te piden fechas ocupadas</div>${scr([26,27],true,no)}`;
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:874,height:600},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'casita.png',fullPage:true});await b.close()})();
