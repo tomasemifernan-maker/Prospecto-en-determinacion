@@ -1,5 +1,6 @@
 // Estado, guardado y clics.
-const NAV=[['ocupacion','📅','Ocupación'],['casita','🏠','Por casita'],['hoy','🛎️','Hoy'],['indices','📊','Índices'],['notas','📝','Notas'],['reservas','📋','Reservas'],['huespedes','👥','Huéspedes'],['cobros','💰','Cobros'],['estado','🧹','Casitas']];
+// Las primeras 4 quedan en la barra del celu; el resto va en "Más".
+const NAV=[['ocupacion','📅','Ocupación'],['casita','🏠','Por casita'],['hoy','🛎️','Hoy'],['cobros','💰','Cobros'],['reservas','📋','Reservas'],['huespedes','👥','Huéspedes'],['estado','🧹','Casitas'],['indices','📊','Índices'],['notas','📝','Notas']];
 const hot=window.claude?.hot;
 const S={vista:'ocupacion',reservas:[],casitas:{},notas:[],desde:hoyN()-1,casita:3,consulta:{llega:'',sale:''},mes:fecha(hoyN()).slice(0,7),borrador:'',autor:'Tomás',demo:false,form:null};
 let db=null,mcp=null,estadoBase='cargando';
@@ -8,7 +9,12 @@ const estadoDe=c=>S.casitas[c]?.estado||'limpia';
 const precioDe=c=>S.casitas[c]?.precio??BASE[c].precio;
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3800)}
-function pintarNav(){$('#nav').innerHTML=`<div class="lg"><img src="logo.png" alt=""><div><b>Ayllu</b><small>Reservas</small></div></div>`+NAV.map(n=>`<button class="${S.vista==n[0]?'on':''}" data-a="vista" data-v="${n[0]}"><span>${n[1]}</span><span>${n[2]}</span></button>`).join('')}
+function pintarNav(){
+  const bt=n=>`<button class="${S.vista==n[0]?'on':''}" data-a="vista" data-v="${n[0]}"><span>${n[1]}</span><span>${n[2]}</span></button>`;
+  const enMas=NAV.slice(4).some(n=>n[0]==S.vista);
+  $('#nav').innerHTML=`<div class="lg"><img src="logo.png" alt=""><div><b>Ayllu</b><small>Reservas</small></div></div>`+NAV.slice(0,4).map(bt).join('')
+  +`<div id="mas" class="${S.mas?'abierto':''}">${NAV.slice(4).map(bt).join('')}</div><button class="bmas ${enMas||S.mas?'on':''}" data-a="mas" aria-expanded="${!!S.mas}"><span>☰</span><span>Más</span></button>`;
+}
 function pintarAviso(){
   const t=S.demo?'Estás viendo datos de ejemplo. Nada de esto se guarda.':estadoBase=='cargando'?'Cargando…':estadoBase=='sin'?'Acá no se pueden guardar datos. Abrí el link con tu cuenta de Claude.':estadoBase=='error'?'No se pudieron leer los datos. Si te compartieron el sistema, pedí permiso de editor.':!S.reservas.length?'Todavía no hay reservas cargadas.':'';
   const b=S.demo?'<button class="btn ch" data-a="demo">Salir del ejemplo</button>':!S.reservas.length&&estadoBase!='cargando'?'<button class="btn ch" data-a="demo">Ver con datos de ejemplo</button>':'';
@@ -90,10 +96,23 @@ function ficha(id,datos){
   $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Voucher</h1><div class="sub">${pago(r)[0]} · vino por ${ORI[r.origen]?.[0]||''}</div>
   <div class="vou" style="margin-top:10px"><div class="vh"><img src="logo.png" alt=""><div><b>Casitas Ayllu</b><small>Voucher de reserva</small></div></div><div class="vb">${p('Huésped',r.nombre+' · '+r.personas+' pers.')}${r.dni?p('DNI',r.dni):''}${p('Casita','Casita '+r.casita)}${p('Llegada',larga(num(r.llega)))}${p('Salida',larga(num(r.sale)))}${p('Total ('+noches(r)+' noches)',plata(r.total))}${p('Pagado',plata(r.pagado))}${p('Saldo',plata(r.total-(r.pagado||0)))}<small>${LUGAR}<br>${CONTACTO}</small></div></div>
   <div class="caja"><h3>Datos del huésped</h3><p style="line-height:1.6">Tel: ${esc(r.tel||'—')}<br>Mail: ${esc(r.mail||'—')}<br>Ciudad: ${esc(r.ciudad||'—')}<br>Patente: ${esc(r.patente||'—')} · Mascota: ${esc(r.mascota||'—')}${r.notas?`<br>Notas: ${esc(r.notas)}`:''}</p></div>
-  <p><b>Mandar voucher:</b></p><div class="acc" style="margin:6px 0 10px">${botonesMsj(r,'vou')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="vou">Copiar</button></div>
+  <button class="btn p" style="width:100%;margin-bottom:4px" data-a="compartir" data-id="${esc(r.id)}" id="compartir" disabled>Preparando el voucher…</button><p style="font-size:12px;color:var(--gris);margin-bottom:6px">En el celu se abre compartir: elegí WhatsApp o Mail.</p><button class="btn ch" data-a="imagen" style="margin-bottom:12px">Si no abre, ver como imagen</button>
+  <p><b>Voucher como mensaje de texto:</b></p><div class="acc" style="margin:6px 0 10px">${botonesMsj(r,'vou')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="vou">Copiar</button></div>
   <p><b>Mandar recordatorio:</b></p><div class="acc" style="margin:6px 0 12px">${botonesMsj(r,'rec')}<button class="btn ch" data-a="copiarMsj" data-id="${esc(r.id)}" data-t="rec">Copiar</button></div>
   <div id="extra"></div><button class="btn p" data-a="editar" data-id="${esc(r.id)}">Editar</button>`;
   $('#modal').hidden=false;
+  V=null;armarVoucher(r).then(v=>{V=v;const bt=$('#compartir');if(bt&&bt.dataset.id==v.id){bt.disabled=false;bt.textContent=descargas?'📤 Mandar el PDF':'📄 Ver voucher'}});
+}
+let V=null,descargas=null;
+function verVoucher(){
+  $('#extra').innerHTML=`<div class="caja"><p><b>Mantené apretada la imagen</b> y elegí Compartir (WhatsApp o Mail) o Guardar. En la compu: clic derecho, Guardar imagen.</p><img src="${V.img}" alt="Voucher" style="width:100%;margin-top:8px;border-radius:8px"></div>`;
+  $('#extra').scrollIntoView({behavior:'smooth'});
+}
+async function compartir(){
+  if(!V)return;
+  if(!descargas)return verVoucher();
+  try{await descargas.save({filename:V.nombre,data:V.pdf})}
+  catch(e){if(e?.code!='declined'){verVoucher();toast('No se pudo abrir el PDF. Usá la imagen.')}}
 }
 async function copiar(t){
   try{await navigator.clipboard.writeText(t);toast('Copiado. Pegalo en el chat de WhatsApp.')}
@@ -101,14 +120,15 @@ async function copiar(t){
 }
 function confirmarMail(r,tipo){
   const asunto=tipo=='rec'?'Te esperamos en Casitas Ayllu':'Tu reserva en Casitas Ayllu',txt=(tipo=='rec'?msjRecordatorio(r):msjVoucher(r)).replace(/\*/g,'');
-  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Mandar mail</h1><div class="caja"><p>Para: <b>${esc(r.mail)}</b><br>Asunto: <b>${asunto}</b></p><pre>${esc(txt)}</pre><p>Sale desde tu cuenta de Gmail.</p></div><div class="acc"><button class="btn p" data-a="enviar">Enviar ahora</button><button class="btn" data-a="cerrar">Cancelar</button></div>`;
+  $('#hoja').innerHTML=`<button class="x" data-a="cerrar" aria-label="Cerrar">×</button><h1>Mandar mail</h1><div class="caja"><p>Para: <b>${esc(r.mail)}</b><br>Asunto: <b>${asunto}</b></p><pre>${esc(txt)}</pre><p>Sale desde tu cuenta de Gmail${tipo=='vou'?', con el PDF adjunto':''}.</p></div><div class="acc"><button class="btn p" data-a="enviar">Enviar ahora</button><button class="btn" data-a="cerrar">Cancelar</button></div>`;
   $('#modal').hidden=false;confirmarMail.m={to:[r.mail.trim()],subject:asunto,body:txt};
+  if(tipo=='vou'){const m=confirmarMail.m;confirmarMail.listo=armarVoucher(r).then(async v=>{m.attachments=[{filename:v.nombre,mimeType:'application/pdf',content:await aBase64(v.pdf)}]})}else confirmarMail.listo=null;
 }
 async function enviar(b){
   if(S.demo)return toast('En el ejemplo no se mandan mails.');
   if(!mcp)return toast('El mail no está disponible en esta cuenta. Usá WhatsApp o Copiar.');
   b.disabled=true;
-  try{await mcp.callTool('Gmail','send_message',confirmarMail.m);cerrar();toast('Mail enviado.')}
+  try{await confirmarMail.listo;await mcp.callTool('Gmail','send_message',confirmarMail.m);cerrar();toast('Mail enviado.')}
   catch(e){b.disabled=false;toast('No se pudo mandar. Revisá que Gmail esté conectado, y mirá en Enviados antes de reintentar.')}
 }
 
@@ -117,7 +137,8 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
   const{a,id,c,n,v,t,e}=b.dataset,r=S.reservas.find(x=>x.id==id);
   const acciones={
-    vista(){S.vista=v;cerrar();pintar();scrollTo(0,0)},
+    mas(){S.mas=!S.mas;pintarNav()},
+    vista(){S.mas=false;S.vista=v;cerrar();pintar();scrollTo(0,0)},
     casita(){S.casita=+c;S.vista='casita';if(S.consulta.llega)S.mes=S.consulta.llega.slice(0,7);pintar();scrollTo(0,0)},
     mover(){S.desde+=+n;pintar()},hoy(){S.desde=hoyN()-1;pintar()},
     mes(){const d=new Date(S.mes+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+ +n);S.mes=d.toISOString().slice(0,7);pintar()},
@@ -133,6 +154,7 @@ document.addEventListener('click',ev=>{
     async guardarNota(){const x=S.borrador.trim();if(!x)return;if(await escribir('notas',nuevoId(),{autor:S.autor,texto:x,cuando:Date.now()})){S.borrador='';pintar()}},
     limpia(){cambiarCasita(c,{estado:'limpia',nota:''})},estado(){cambiarCasita(c,{estado:e})},
     avisado(){cambiarRes(id,{avisado:true})},cobrado(){if(b.dataset.seguro)cambiarRes(id,{pagado:r.total});else{b.dataset.seguro=1;b.textContent='Confirmar'}},
+    compartir,imagen(){if(V)verVoucher()},
     copiarMsj(){copiar(t=='rec'?msjRecordatorio(r):msjVoucher(r))},mail(){confirmarMail(r,t)},enviar(){enviar(b)},demo
   };
   acciones[a]?.();
@@ -164,6 +186,7 @@ function arrancar(d){
 async function conectar(){
   if(!window.claude?.use){estadoBase='sin';pintar();return}
   claude.use('mcp').then(m=>mcp=m);
+  claude.use('downloads').then(d=>{descargas=d;const bt=$('#compartir');if(bt&&d&&!bt.disabled)bt.textContent='📤 Mandar el PDF'});
   db=await claude.use('db');
   if(!db){estadoBase='sin';pintar();return}
   const espera=setTimeout(()=>{if(estadoBase=='cargando'){estadoBase='error';pintar()}},10000);

@@ -32,8 +32,20 @@ function kpis(){
   <div class="kpi"><b>${plata(saldo)}</b><span>Saldos por cobrar</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>${pc}% cobrado</small></div></div></div>`;
 }
 
+function kpisInicio(){
+  const h=hoyN(),lun=h-(new Date(h*DIA).getUTCDay()+6)%7;
+  let vend=0;for(const r of S.reservas)vend+=Math.max(0,Math.min(num(r.sale),lun+7)-Math.max(num(r.llega),lun));
+  const sem=Math.round(vend*100/35),lleg=S.reservas.filter(r=>num(r.llega)==h).length,van=S.reservas.filter(r=>num(r.sale)==h).length;
+  const saldo=S.reservas.reduce((a,r)=>a+Math.max(0,r.total-(r.pagado||0)),0),tot=S.reservas.reduce((a,r)=>a+r.total,0),pc=tot?Math.round((tot-saldo)*100/tot):0;
+  return `<div class="kpis ini">
+  <div class="kpi"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',30).repeat(lleg)}</div></div>
+  <div class="kpi"><b>${van}</b><span>Salen hoy</span><div class="g">${casa('#B8573F','out',30).repeat(van)}</div></div>
+  <div class="kpi c">${dona(sem,76)}<span>Ocupación de la semana</span></div>
+  <div class="kpi"><b>${plata(saldo)}</b><span>Por cobrar</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>${pc}% cobrado</small></div></div></div>`;
+}
+
 function grilla(){
-  const N=14,ini=S.desde,D=innerWidth<600?52:innerWidth<980||innerHeight<520?48:Math.max(48,Math.floor((innerWidth-220-48-126)/N)),h=hoyN();
+  const N=14,ini=S.desde,D=innerWidth<600?52:innerWidth<=820||innerHeight<=520?48:Math.max(48,Math.floor((innerWidth-220-48-126)/N)),h=hoyN();
   const hd=Array.from({length:N},(_,i)=>{const n=ini+i;return `<div class="dia ${n==h?'hoy':''}"><span>${fmt(n,{weekday:'short'}).replace('.','')}</span><b>${+fecha(n).slice(8)}</b></div>`}).join('');
   const filas=[1,2,3,4,5].map(c=>{
     const e=ESTADOS[estadoDe(c)];
@@ -48,7 +60,7 @@ const VISTAS={
 ocupacion(){
   const h=hoyN(),lleg=S.reservas.filter(r=>num(r.llega)==h),van=S.reservas.filter(r=>num(r.sale)==h),suc=[1,2,3,4,5].filter(c=>estadoDe(c)!='limpia');
   return cab('Ocupación',`${larga(h)} · dos semanas desde el ${corta(S.desde)}`,`<button class="btn" data-a="mover" data-n="-7" aria-label="Semana anterior">‹</button><button class="btn" data-a="hoy">Hoy</button><button class="btn" data-a="mover" data-n="7" aria-label="Semana siguiente">›</button>`)
-  +(innerWidth>980&&innerHeight>520?kpis():'')+grilla()
+  +kpisInicio()+grilla()
   +`<div class="tres"><div class="caja"><h3>Llegan hoy</h3>${lleg.map(r=>itemRes(r,pill(...pago(r)),casa('#4C6B3C','in',24))).join('')||vacio('Hoy no llega nadie.')}</div>
   <div class="caja"><h3>Se van hoy</h3>${van.map(r=>itemRes(r,pill(...pago(r)),casa('#B8573F','out',24))).join('')||vacio('Hoy no se va nadie.')}</div>
   <div class="caja"><h3>Para limpiar o arreglar</h3>${suc.map(c=>`<div class="it"><div>${casa(ESTADOS[estadoDe(c)][1],'',24)}<div><b>Casita ${c}</b><small>${esc(S.casitas[c]?.nota||ESTADOS[estadoDe(c)][0])}</small></div></div><button class="btn ch" data-a="limpia" data-c="${c}">Ya está</button></div>`).join('')||vacio('Todo en orden.')}</div></div>`;
