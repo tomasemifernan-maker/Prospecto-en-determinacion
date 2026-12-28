@@ -21,6 +21,7 @@ const l=Math.max(0,x(r.d)),rg=Math.min(100,x(r.d+r.n));const [on,col,bg]=ORI[r.o
 const pay=r.pg=='P'?'<em class="ok">Pagado</em>':r.pg=='S'?`<em class="deb">Debe ${$(r.saldo)}</em>`:'<em class="al">Falta señar</em>';
 bars+=`<div class="bar ${r.pg=='X'?'x':''}" style="left:${l}%;width:${rg-l}%;--c:${col};--bg:${bg}"><b>${r.nom}</b><span>${r.d} al ${r.d+r.n} ene · ${r.n} noches · ${r.p} pers.</span><div><i>${on}</i>${pay}</div></div>`}
 bars+=gap(free,end);
+for(const r of rs)if(r.d+r.n==START)bars+=`<div class="out" style="width:${x(START)}%;--c:${ORI[r.o][1]};--bg:${ORI[r.o][2]}"><b>Sale</b><span>${r.nom.split(' ')[0]}</span></div>`;
 const ec={Ocupada:'oc',Limpia:'li','Para limpiar':'pl',Arreglo:'ar'}[est];
 return `<div class="row"><div class="lab"><b>${nom}</b><span>${cap} personas · ${$(pr)}</span><em class="${ec}">${est}</em></div><div class="track">${bars}</div></div>`}).join('');
 const days=[...Array(N)].map((_,k)=>{const d=START+k,w=DOW[k%7],occ=R.filter(r=>r.d<=d&&d<r.d+r.n).length;return `<div class="${d==hoy?'hoy':''} ${w=='sáb'||w=='dom'?'fds':''}"><span>${d==hoy?'HOY':w}</span><b>${d}</b><small class="${occ>=4?'alta':occ<=1?'baja':''}">${5-occ} ${5-occ==1?'libre':'libres'}</small></div>`}).join('');
@@ -43,6 +44,7 @@ main{padding:22px 24px}header{display:flex;align-items:center;gap:14px}h2{font-s
 .oc{background:#E5EEFB;color:#1F5FB4}.li{background:#E3F4EA;color:#166a45}.pl{background:#FFF0C2;color:#8a5a00}.ar{background:#FBDEDC;color:#B3261E}
 .track{position:relative;background:repeating-linear-gradient(90deg,#ead9d0 0 1px,transparent 1px calc(100%/${N}))}
 .bar,.free{position:absolute;top:7px;bottom:7px;border-radius:8px;overflow:hidden;white-space:nowrap}
+.out{position:absolute;left:0;top:7px;bottom:7px;border-radius:0 8px 8px 0;border:1px solid var(--c);border-left:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.out b{font-size:11px;color:#B3261E}.out span{font-size:11px;font-weight:700}
 .bar{background:var(--bg);border:1px solid var(--c);border-left:6px solid var(--c);padding:6px 8px;margin:0 1px}.bar.x{border:2px dashed #B3261E;border-left:6px solid var(--c)}
 .bar b{font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis}.bar span{font-size:11.5px;display:block;margin:3px 0 4px;color:#4b3a37;overflow:hidden;text-overflow:ellipsis}.bar div{display:flex;gap:5px}
 .bar i{font:700 10.5px Arial;background:var(--c);color:#fff;padding:2px 6px;border-radius:4px;font-style:normal}.bar em{font:700 10.5px Arial;padding:2px 6px;border-radius:4px}
