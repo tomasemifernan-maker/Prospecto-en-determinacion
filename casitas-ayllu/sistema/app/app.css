@@ -88,3 +88,6 @@ pre{white-space:pre-wrap;background:#DCF8C6;border-radius:12px;padding:12px;font
 @media (max-width:600px){.f{grid-template-columns:1fr 1fr}.lab{width:66px;flex-direction:column;justify-content:center;gap:2px;padding:2px;text-align:center}.lab em,.lab small,.lab br{display:none}.lab b{font-size:11.5px}}
 .alias{background:var(--teja);color:#fff;border-radius:10px;padding:10px;text-align:center;margin:10px 0}.alias span{display:block;font-size:12px;opacity:.9}.alias b{font-size:22px}
 .ropa{font-style:normal;font-weight:700;background:#fff;color:#2b1c18;border-radius:4px;padding:0 3px}
+button.kpi{border-width:3px 0 0;border-style:solid;border-color:var(--teja);font:inherit;color:inherit;text-align:left;cursor:pointer}button.kpi.c{text-align:center}#llegan,#salen,#grafico{scroll-margin-top:12px}
+@media (max-width:820px),(max-height:520px){.kpis.ini button.kpi{border-width:0;text-align:center}.kpis.ini button.kpi+button.kpi{border-left:1px solid var(--linea)}.kpis.ini button.kpi:active{background:var(--crema)}}
+.marca{outline:3px solid var(--teja);outline-offset:2px;border-radius:12px}

@@ -38,10 +38,10 @@ function kpisInicio(){
   const sem=Math.round(vend*100/35),lleg=S.reservas.filter(r=>num(r.llega)==h).length,van=S.reservas.filter(r=>num(r.sale)==h).length;
   const saldo=S.reservas.reduce((a,r)=>a+Math.max(0,r.total-(r.pagado||0)),0),tot=S.reservas.reduce((a,r)=>a+r.total,0),pc=tot?Math.round((tot-saldo)*100/tot):0;
   return `<div class="kpis ini">
-  <div class="kpi"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',30).repeat(lleg)}</div></div>
-  <div class="kpi"><b>${van}</b><span>Salen hoy</span><div class="g">${casa('#B8573F','out',30).repeat(van)}</div></div>
-  <div class="kpi c">${dona(sem,76)}<b class="pct">${sem}%</b><span>Ocupación<em> de la semana</em></span></div>
-  <div class="kpi"><b>${plata(saldo)}</b><span>Por cobrar</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>${pc}% cobrado</small></div></div></div>`;
+  <button class="kpi" data-a="ir" data-ir="llegan"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',30).repeat(lleg)}</div></button>
+  <button class="kpi" data-a="ir" data-ir="salen"><b>${van}</b><span>Salen hoy</span><div class="g">${casa('#B8573F','out',30).repeat(van)}</div></button>
+  <button class="kpi c" data-a="ir" data-ir="grafico">${dona(sem,76)}<b class="pct">${sem}%</b><span>Ocupación<em> de la semana</em></span></button>
+  <button class="kpi" data-a="ir" data-ir="cobros"><b>${plata(saldo)}</b><span>Por cobrar</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>${pc}% cobrado</small></div></button></div>`;
 }
 
 function grilla(){
@@ -60,9 +60,9 @@ const VISTAS={
 ocupacion(){
   const h=hoyN(),lleg=S.reservas.filter(r=>num(r.llega)==h),van=S.reservas.filter(r=>num(r.sale)==h),suc=[1,2,3,4,5].filter(c=>estadoDe(c)!='limpia');
   return cab('Ocupación',`${larga(h)} · dos semanas desde el ${corta(S.desde)}`,`<button class="btn" data-a="mover" data-n="-7" aria-label="Semana anterior">‹</button><button class="btn" data-a="hoy">Hoy</button><button class="btn" data-a="mover" data-n="7" aria-label="Semana siguiente">›</button>`)
-  +kpisInicio()+grilla()
-  +`<div class="tres"><div class="caja"><h3>Llegan hoy</h3>${lleg.map(r=>itemRes(r,pill(...pago(r)),casa('#4C6B3C','in',24))).join('')||vacio('Hoy no llega nadie.')}</div>
-  <div class="caja"><h3>Se van hoy</h3>${van.map(r=>itemRes(r,pill(...pago(r)),casa('#B8573F','out',24))).join('')||vacio('Hoy no se va nadie.')}</div>
+  +kpisInicio()+'<div id="grafico">'+grilla()+'</div>'
+  +`<div class="tres"><div class="caja" id="llegan"><h3>Llegan hoy</h3>${lleg.map(r=>itemRes(r,pill(...pago(r)),casa('#4C6B3C','in',24))).join('')||vacio('Hoy no llega nadie.')}</div>
+  <div class="caja" id="salen"><h3>Se van hoy</h3>${van.map(r=>itemRes(r,pill(...pago(r)),casa('#B8573F','out',24))).join('')||vacio('Hoy no se va nadie.')}</div>
   <div class="caja"><h3>Para limpiar o arreglar</h3>${suc.map(c=>`<div class="it"><div>${casa(ESTADOS[estadoDe(c)][1],'',24)}<div><b>Casita ${c}</b><small>${esc(S.casitas[c]?.nota||ESTADOS[estadoDe(c)][0])}</small></div></div><button class="btn ch" data-a="limpia" data-c="${c}">Ya está</button></div>`).join('')||vacio('Todo en orden.')}</div></div>`;
 },
 casita(){

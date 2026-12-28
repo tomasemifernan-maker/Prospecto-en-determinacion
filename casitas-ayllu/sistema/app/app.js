@@ -154,6 +154,9 @@ document.addEventListener('click',ev=>{
   const{a,id,c,n,v,t,e}=b.dataset,r=S.reservas.find(x=>x.id==id);
   const acciones={
     mas(){S.mas=!S.mas;pintarNav()},
+    ir(){const a=b.dataset.ir;
+      if(a=='cobros'){(S.atras=S.atras||[]).push(S.vista);S.vista='cobros';pintar();scrollTo(0,0)}
+      else{const e=document.getElementById(a);e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('marca');setTimeout(()=>e.classList.remove('marca'),1500)}},
     vista(){if(v!=S.vista)(S.atras=S.atras||[]).push(S.vista);S.mas=false;S.vista=v;cerrar();pintar();scrollTo(0,0)},
     casita(){if(S.vista!='casita')(S.atras=S.atras||[]).push(S.vista);S.casita=+c;S.vista='casita';if(S.consulta.llega)S.mes=S.consulta.llega.slice(0,7);pintar();scrollTo(0,0)},
     mover(){S.desde+=+n;pintar()},hoy(){S.desde=hoyN()-1;pintar()},
