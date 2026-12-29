@@ -43,14 +43,21 @@ function kpisInicio(){
   <button class="kpi" data-a="ir" data-ir="cobros"><b>${plata(saldo)}</b><span>Por cobrar</span><span class="ya">Cobrado ${plata(cobrado)}</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>Cobrado ${plata(cobrado)} (${pc}%)</small></div></button></div>`;
 }
 
+// La temporada va de diciembre a marzo; el panel la muestra entera y se desliza.
+function temporada(){
+  const [y,m]=fecha(hoyN()).split('-').map(Number),a=m<=3?y-1:y;
+  return [num(a+'-12-01'),num((a+1)+'-04-01')];
+}
 function grilla(){
-  const N=14,ini=S.desde,D=innerWidth<600?52:innerWidth<=820||innerHeight<=520?48:Math.max(48,Math.floor((innerWidth-220-48-126)/N)),h=hoyN();
-  const hd=Array.from({length:N},(_,i)=>{const n=ini+i;return `<div class="dia ${n==h?'hoy':''}"><span>${fmt(n,{weekday:'short'}).replace('.','')}</span><b>${+fecha(n).slice(8)}</b></div>`}).join('');
+  const h=hoyN(),[t0,t1]=temporada(),ini=Math.min(t0,S.desde,h-1),N=Math.max(t1,S.desde+14,...S.reservas.map(r=>num(r.sale)))-ini,
+    D=innerWidth<600?52:innerWidth<=820||innerHeight<=520?48:Math.max(48,Math.floor((innerWidth-220-48-126)/14));
+  S.gIni=ini;S.gD=D;
+  const hd=Array.from({length:N},(_,i)=>{const n=ini+i;return `<div class="dia ${n==h?'hoy':''}"><span>${fecha(n).slice(8)=='01'?'<strong>'+fmt(n,{month:'short'}).replace('.','')+'</strong>':fmt(n,{weekday:'short'}).replace('.','')}</span><b>${+fecha(n).slice(8)}</b></div>`}).join('');
   const filas=[1,2,3,4,5].map(c=>{
     const e=ESTADOS[estadoDe(c)];
     const bs=S.reservas.filter(r=>r.casita==c&&num(r.llega)<ini+N&&num(r.sale)>ini).map(r=>{
       const a=Math.max(num(r.llega),ini),b=Math.min(num(r.sale),ini+N),p=pago(r);
-      return `<button class="res" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloRes(r)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${debe(r)?(r.pagado?' · debe '+plata(debe(r)):' · falta señar'):esAirbnb(r)?' · Airbnb':''}</button>`}).join('');
+      return `<button class="res" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloRes(r)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><span><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${debe(r)?(r.pagado?' · debe '+plata(debe(r)):' · falta señar'):esAirbnb(r)?' · Airbnb':''}</span></button>`}).join('');
     return `<div class="fila"><button class="lab" data-a="casita" data-c="${c}">${casa(e[1],'',24)}<span><b>Casita ${c}</b><small>${BASE[c].pers} pers.</small><br><em style="background:${e[1]}">${e[0]}</em></span></button><div class="pista" style="width:${N*D}px">${bs}</div></div>`}).join('');
   return `<div class="tabla" style="--d:${D}px"><div class="hd"><div class="lab"><b>Casita</b></div>${hd}</div>${filas}</div><div class="ley">${Object.values(ESTADO_RES).map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join('')}</div>`;
 }
@@ -58,7 +65,7 @@ function grilla(){
 const VISTAS={
 ocupacion(){
   const h=hoyN(),lleg=S.reservas.filter(r=>num(r.llega)==h),van=S.reservas.filter(r=>num(r.sale)==h),suc=[1,2,3,4,5].filter(c=>estadoDe(c)!='limpia');
-  return cab('Ocupación',`${larga(h)} · dos semanas desde el ${corta(S.desde)}`,`<button class="btn" data-a="mover" data-n="-7" aria-label="Semana anterior">‹</button><button class="btn" data-a="hoy">Hoy</button><button class="btn" data-a="mover" data-n="7" aria-label="Semana siguiente">›</button>`)
+  return cab('Ocupación',`${larga(h)} · desde el <span id="desdeTxt">${corta(S.desde)}</span> · deslizá para ver más`,`<button class="btn" data-a="mover" data-n="-7" aria-label="Semana anterior">‹</button><button class="btn" data-a="hoy">Hoy</button><button class="btn" data-a="mover" data-n="7" aria-label="Semana siguiente">›</button>`)
   +kpisInicio()+'<div id="grafico">'+grilla()+'</div>'
   +`<div class="tres"><div class="caja" id="llegan"><h3>Llegan hoy</h3>${lleg.map(r=>itemRes(r,pill(...pago(r)),casa('#4C6B3C','in',24))).join('')||vacio('Hoy no llega nadie.')}</div>
   <div class="caja" id="salen"><h3>Se van hoy</h3>${van.map(r=>itemRes(r,pill(...pago(r)),casa('#B8573F','out',24))).join('')||vacio('Hoy no se va nadie.')}</div>

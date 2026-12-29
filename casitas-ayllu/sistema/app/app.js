@@ -27,13 +27,24 @@ function pintarAviso(){
 }
 function pintar(){
   pintarNav();pintarAviso();
-  const f=document.activeElement,id=f&&f.id,pos=f&&f.selectionStart,sc=$('.tabla')?.scrollLeft;
+  const f=document.activeElement,id=f&&f.id,pos=f&&f.selectionStart;
   // no pisar un campo que se está escribiendo en la lista de casitas
   if(S.vista=='estado'&&f?.matches?.('[data-precio],[data-nota]'))return;
   $('#vista').innerHTML=VISTAS[S.vista]();
-  if(sc&&$('.tabla'))$('.tabla').scrollLeft=sc;
+  ubicarPanel();
   if(id&&['nota','qllega','qsale','buscar'].includes(id)){const e=document.getElementById(id);e?.focus();if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}
 }
+
+// El panel se ubica en el día S.desde; al deslizar, S.desde lo acompaña.
+function ubicarPanel(){const t=$('.tabla');if(t)t.scrollLeft=(S.desde-S.gIni)*S.gD}
+document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList?.contains('tabla'))return;
+  S.desde=S.gIni+Math.round(t.scrollLeft/S.gD);const x=$('#desdeTxt');if(x)x.textContent=corta(S.desde)},true);
+// En la compu también se puede arrastrar con el mouse.
+let arr=null,arrastro=false;
+document.addEventListener('pointerdown',e=>{arrastro=false;const t=e.pointerType=='mouse'&&e.button==0&&e.target.closest('.tabla');arr=t?{t,x:e.clientX,s:t.scrollLeft}:null});
+document.addEventListener('pointermove',e=>{if(!arr)return;const d=e.clientX-arr.x;if(Math.abs(d)>5)arrastro=true;if(arrastro)arr.t.scrollLeft=arr.s-d});
+document.addEventListener('pointerup',()=>{arr=null});
+document.addEventListener('click',e=>{if(arrastro&&e.target.closest('.tabla')){e.stopPropagation();e.preventDefault()}arrastro=false},true);
 
 // ---- guardado ----
 const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
