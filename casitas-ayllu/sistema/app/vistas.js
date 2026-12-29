@@ -41,7 +41,7 @@ function kpisInicio(){
   <button class="kpi" data-a="ir" data-ir="llegan"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',30).repeat(lleg)}</div></button>
   <button class="kpi" data-a="ir" data-ir="salen"><b>${van}</b><span>Salen hoy</span><div class="g">${casa('#B8573F','out',30).repeat(van)}</div></button>
   <button class="kpi c" data-a="ir" data-ir="grafico">${dona(sem,76)}<b class="pct">${sem}%</b><span>Ocupación<em> de la semana</em></span></button>
-  <button class="kpi" data-a="ir" data-ir="cobros"><b>${plata(saldo)}</b><span>Por cobrar</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>${pc}% cobrado</small></div></button></div>`;
+  <button class="kpi" data-a="ir" data-ir="cobros"><b>${plata(saldo)}</b><span>Por cobrar</span><span class="ya">Cobrado ${plata(tot-saldo)}</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>Cobrado ${plata(tot-saldo)} (${pc}%)</small></div></button></div>`;
 }
 
 function grilla(){
@@ -120,7 +120,9 @@ reservas(){
 },
 cobros(){
   const d=S.reservas.filter(r=>r.total>(r.pagado||0)).sort((a,b)=>a.llega.localeCompare(b.llega)),t=d.reduce((a,r)=>a+r.total-(r.pagado||0),0);
-  return cab('Cobros',`Falta cobrar ${plata(t)}`)+`<div class="caja">${d.map(r=>itemRes(r,pill(...pago(r))+`<button class="btn ch" data-a="cobrado" data-id="${esc(r.id)}">Cobré todo</button>`)).join('')||vacio('No hay saldos pendientes.')}</div>`;
+  const meses={};for(const r of d){const m=r.llega.slice(0,7);meses[m]=(meses[m]||0)+r.total-(r.pagado||0)}
+  const todo=S.reservas.reduce((a,r)=>a+r.total,0),ya=S.reservas.reduce((a,r)=>a+(r.pagado||0),0),abnb=S.reservas.reduce((a,r)=>a+(r.origen=='a'?r.pagado||0:0),0);
+  return cab('Cobros',`Falta cobrar ${plata(t)}`)+`<div class="caja"><h3>La cuenta</h3><p style="line-height:1.7">Total de las reservas: <b>${plata(todo)}</b><br>Ya cobrado: <b>${plata(ya)}</b>${abnb?` (${plata(abnb)} por Airbnb)`:''}<br>Falta cobrar: <b>${plata(t)}</b>${Object.keys(meses).sort().map(m=>`<br>· ${fmt(num(m+'-01'),{month:'long'})}: ${plata(meses[m])}`).join('')}</p></div><div class="caja">${d.map(r=>itemRes(r,pill(...pago(r))+`<button class="btn ch" data-a="cobrado" data-id="${esc(r.id)}">Cobré todo</button>`)).join('')||vacio('No hay saldos pendientes.')}</div>`;
 },
 indices(){
   const m=resumenMes(num(S.mes+'-01'));

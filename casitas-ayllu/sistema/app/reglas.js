@@ -35,7 +35,7 @@ function cotizar(precio,n){
 // La salida libera el día: dos reservas pueden tocarse.
 const choca=(lista,casita,llega,sale,menosId)=>lista.filter(r=>r.id!==menosId&&r.casita==casita&&num(r.llega)<sale&&num(r.sale)>llega);
 // Color de cada reserva: solo su estado, como en el Excel. "Alojados" sale solo, según la fecha de hoy.
-const ESTADO_RES={t:['No pagó (sin seña)','#C62828','#fff'],r:['Tentativa con seña','#F2C230','#2b1c18'],i:['Alojados hoy','#2E7D4F','#fff']};
+const ESTADO_RES={t:['Tentativa (sin seña)','#C62828','#fff'],r:['Garantizada (con seña)','#F2C230','#2b1c18'],i:['In house','#2E7D4F','#fff']};
 const estadoRes=x=>num(x.llega)<=hoyN()&&hoyN()<num(x.sale)?'i':x.pagado>0?'r':'t';
 const estiloRes=x=>{const e=ESTADO_RES[estadoRes(x)];return `background:${e[1]};color:${e[2]}`};
 const pago=r=>(r.pagado||0)>=(r.total||0)?['Pagado','#3F8F52']:(r.pagado||0)>0?['Debe '+plata(r.total-r.pagado),'#8a6400']:['Falta señar','#B3261E'];
