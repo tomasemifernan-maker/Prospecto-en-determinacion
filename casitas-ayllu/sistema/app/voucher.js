@@ -3,7 +3,7 @@ const sello=new Image();sello.src=LOGO;
 function filasVoucher(r){
   return [['Huésped',r.nombre],...(r.dni?[['DNI',r.dni]]:[]),...(r.partes?[['Casitas',lista(r.partes.map(x=>x.casita))]]:[['Casita','Casita '+r.casita]]),...(ROPA[r.ropa]?[['Ropa de cama',r.ropa=='c'?'Con ropa':'Sin ropa']]:[]),['Personas',String(r.personas)],['Llegada',larga(num(r.llega))],['Salida',larga(num(r.sale))],['Noches',String(noches(r))],
     ...(r.partes?[['Detalle por casita',''],...r.partes.map(x=>['     Casita '+x.casita,plata(x.total)])]:[]),
-    ['Total',plata(r.total)],['Seña (30%)',plata(Math.round(r.total*0.3))],['Pagado',plata(r.pagado)],['Saldo a pagar',plata(r.total-(r.pagado||0))]];
+    ['Total',plata(r.total)],...(esAirbnb(r)?[['Pago','Por Airbnb']]:[['Seña (30%)',plata(Math.round(r.total*0.3))],['Pagado',plata(r.pagado)],['Saldo a pagar',plata(debe(r))]])];
 }
 async function dibujarVoucher(r){
   try{await Promise.race([Promise.all([document.fonts.load('700 80px Caveat'),sello.decode()]),new Promise(ok=>setTimeout(ok,2500))])}catch{}
@@ -27,7 +27,7 @@ async function dibujarVoucher(r){
     const py=y+62+i*66;t(a,125,py,'30px Arial','#765c50');
     if(!v){x.fillStyle='#FDE9AE';x.fillRect(W-420,py-36,295,50)}
     t(v||'A COMPLETAR',W-135,py,'700 30px Arial',v?'#2b1c18':'#5c4400','right',600)});
-  bloqueAlias(x,t,90,y+186,W-180);
+  if(!esAirbnb(r))bloqueAlias(x,t,90,y+186,W-180);
   t(LUGAR,W/2,H-170,'28px Arial','#2b1c18','center',W-140);
   t(CONTACTO,W/2,H-120,'700 30px Arial','#A8442A','center');
   t('¡Te esperamos!',W/2,H-48,'700 54px Caveat, cursive','#A8442A','center');
@@ -42,7 +42,7 @@ function bloqueAlias(x,t,px,py,w){
   x.canvas.alias={cx:px+w/2,y:py+118,letra:66,ancho:x.measureText(DATOS.alias).width};
 }
 // La seña que figura: lo que ya pagó, o el 30% si todavía no pagó nada.
-const senaRecibo=r=>r.pagado>0?['Seña recibida',r.pagado]:['Seña (30%)',Math.round(r.total*0.3)];
+const senaRecibo=r=>esAirbnb(r)?['Pago','Airbnb']:r.pagado>0?['Seña recibida',r.pagado]:['Seña (30%)',Math.round(r.total*0.3)];
 // Recibo chico, para mandar antes del voucher.
 async function dibujarRecibo(r){
   try{await Promise.race([Promise.all([document.fonts.load('700 80px Caveat'),sello.decode()]),new Promise(ok=>setTimeout(ok,2500))])}catch{}
@@ -55,12 +55,12 @@ async function dibujarRecibo(r){
   t('Recibo de reserva',262,180,'34px Arial','#F6EFE6');
   let y=340;
   const [sena,monto]=senaRecibo(r);
-  for(const [a,b] of [['Noches',String(noches(r))],['Personas',String(r.personas)],...det,[det.length?'Total ('+det.length+' casitas)':'Monto total',plata(r.total)],[sena,plata(monto)]]){
+  for(const [a,b] of [['Noches',String(noches(r))],['Personas',String(r.personas)],...det,[det.length?'Total ('+det.length+' casitas)':'Monto total',plata(r.total)],[sena,esAirbnb(r)?monto:plata(monto)]]){
     t(a,80,y,'38px Arial','#765c50');t(b,W-80,y,'700 46px Arial','#2b1c18','right',600);
     const alto=a.startsWith('Casita ')?80:115;
     x.fillStyle='#E5D8CA';x.fillRect(80,y+34,W-160,2);y+=alto;
   }
-  bloqueAlias(x,t,80,y-10,W-160);
+  if(!esAirbnb(r))bloqueAlias(x,t,80,y-10,W-160);
   t(CONTACTO,W/2,H-60,'700 28px Arial','#A8442A','center',W-120);
   return c;
 }

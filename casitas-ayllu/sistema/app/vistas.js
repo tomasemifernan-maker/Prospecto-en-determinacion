@@ -8,22 +8,21 @@ const itemRes=(r,extra,icono)=>`<div class="it"><div>${icono||casa(ESTADO_RES[es
 
 function resumenMes(ref){
   const d=new Date(ref*DIA),ini=num(fecha(ref).slice(0,8)+'01'),fin=Math.round(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)/DIA);
-  let vendidas=0,total=0,cobrado=0,ori={},porCasita={1:0,2:0,3:0,4:0,5:0},cant=0;
+  let vendidas=0,total=0,cobrado=0,airbnb=0,ori={},porCasita={1:0,2:0,3:0,4:0,5:0},cant=0;
   for(const r of S.reservas){
     const n=Math.max(0,Math.min(num(r.sale),fin)-Math.max(num(r.llega),ini));
     if(!n)continue;
-    const parte=n/noches(r);vendidas+=n;total+=r.total*parte;cobrado+=(r.pagado||0)*parte;porCasita[r.casita]+=n;cant++;
+    const parte=n/noches(r);vendidas+=n;total+=r.total*parte;if(esAirbnb(r))airbnb+=r.total*parte;else cobrado+=Math.min(r.pagado||0,r.total)*parte;porCasita[r.casita]+=n;cant++;
     ori[r.origen]=(ori[r.origen]||0)+n;
   }
   const posibles=(fin-ini)*5;
-  return {nombre:fmt(ini,{month:'long',year:'numeric'}),ocup:Math.round(vendidas*100/posibles),vendidas,posibles,total,cobrado,ori,porCasita,cant,dias:fin-ini};
+  return {nombre:fmt(ini,{month:'long',year:'numeric'}),ocup:Math.round(vendidas*100/posibles),vendidas,posibles,total,cobrado,airbnb,ori,porCasita,cant,dias:fin-ini};
 }
 
 function kpis(){
   const h=hoyN(),ocup=[1,2,3,4,5].map(c=>S.reservas.some(r=>r.casita==c&&num(r.llega)<=h&&num(r.sale)>h));
   const lleg=S.reservas.filter(r=>num(r.llega)==h).length,van=S.reservas.filter(r=>num(r.sale)==h).length;
-  const m=resumenMes(h),saldo=S.reservas.reduce((a,r)=>a+Math.max(0,r.total-(r.pagado||0)),0);
-  const tot=S.reservas.reduce((a,r)=>a+r.total,0),pc=tot?Math.round((tot-saldo)*100/tot):0;
+  const m=resumenMes(h),{falta:saldo,pc}=cuentaDe(S.reservas);
   return `<div class="kpis">
   <div class="kpi"><b>${ocup.filter(Boolean).length} / 5</b><span>Casitas ocupadas hoy</span><div class="g">${ocup.map(o=>casa('#2F5D8C',o?'':'vacia',24)).join('')}</div></div>
   <div class="kpi"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',32).repeat(lleg)}</div></div>
@@ -36,12 +35,12 @@ function kpisInicio(){
   const h=hoyN(),lun=h-(new Date(h*DIA).getUTCDay()+6)%7;
   let vend=0;for(const r of S.reservas)vend+=Math.max(0,Math.min(num(r.sale),lun+7)-Math.max(num(r.llega),lun));
   const sem=Math.round(vend*100/35),lleg=S.reservas.filter(r=>num(r.llega)==h).length,van=S.reservas.filter(r=>num(r.sale)==h).length;
-  const saldo=S.reservas.reduce((a,r)=>a+Math.max(0,r.total-(r.pagado||0)),0),tot=S.reservas.reduce((a,r)=>a+r.total,0),pc=tot?Math.round((tot-saldo)*100/tot):0;
+  const {falta:saldo,cobrado,pc}=cuentaDe(S.reservas);
   return `<div class="kpis ini">
   <button class="kpi" data-a="ir" data-ir="llegan"><b>${lleg}</b><span>Llegan hoy</span><div class="g">${casa('#4C6B3C','in',30).repeat(lleg)}</div></button>
   <button class="kpi" data-a="ir" data-ir="salen"><b>${van}</b><span>Salen hoy</span><div class="g">${casa('#B8573F','out',30).repeat(van)}</div></button>
   <button class="kpi c" data-a="ir" data-ir="grafico">${dona(sem,76)}<b class="pct">${sem}%</b><span>Ocupación<em> de la semana</em></span></button>
-  <button class="kpi" data-a="ir" data-ir="cobros"><b>${plata(saldo)}</b><span>Por cobrar</span><span class="ya">Cobrado ${plata(tot-saldo)}</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>Cobrado ${plata(tot-saldo)} (${pc}%)</small></div></button></div>`;
+  <button class="kpi" data-a="ir" data-ir="cobros"><b>${plata(saldo)}</b><span>Por cobrar</span><span class="ya">Cobrado ${plata(cobrado)}</span><div class="g"><div class="barra"><i style="width:${pc}%"></i></div><small>Cobrado ${plata(cobrado)} (${pc}%)</small></div></button></div>`;
 }
 
 function grilla(){
@@ -51,7 +50,7 @@ function grilla(){
     const e=ESTADOS[estadoDe(c)];
     const bs=S.reservas.filter(r=>r.casita==c&&num(r.llega)<ini+N&&num(r.sale)>ini).map(r=>{
       const a=Math.max(num(r.llega),ini),b=Math.min(num(r.sale),ini+N),p=pago(r);
-      return `<button class="res" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloRes(r)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${r.total>(r.pagado||0)?(r.pagado?' · debe '+plata(r.total-r.pagado):' · falta señar'):''}</button>`}).join('');
+      return `<button class="res" data-a="ver" data-id="${esc(r.id)}" style="left:${(a-ini)*D+2}px;width:${(b-a)*D-4}px;${estiloRes(r)}" title="${esc(r.nombre)} · ${corta(num(r.llega))} al ${corta(num(r.sale))} · ${p[0]}${ROPA[r.ropa]?' · '+ROPA[r.ropa][1]:''}"><b>${esc(r.nombre)}</b>${ROPA[r.ropa]?`<i class="ropa">${ROPA[r.ropa][0]}</i> `:''}${corta(num(r.llega))} al ${corta(num(r.sale))} · ${noches(r)} n.${debe(r)?(r.pagado?' · debe '+plata(debe(r)):' · falta señar'):esAirbnb(r)?' · Airbnb':''}</button>`}).join('');
     return `<div class="fila"><button class="lab" data-a="casita" data-c="${c}">${casa(e[1],'',24)}<span><b>Casita ${c}</b><small>${BASE[c].pers} pers.</small><br><em style="background:${e[1]}">${e[0]}</em></span></button><div class="pista" style="width:${N*D}px">${bs}</div></div>`}).join('');
   return `<div class="tabla" style="--d:${D}px"><div class="hd"><div class="lab"><b>Casita</b></div>${hd}</div>${filas}</div><div class="ley">${Object.values(ESTADO_RES).map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join('')}</div>`;
 }
@@ -115,21 +114,20 @@ reservas(){
   const sel=(k,l,ops)=>`<label>${l}<select data-filtro="${k}"><option value="">Todos</option>${ops.map(([o,t])=>`<option value="${esc(o)}" ${q[k]==o?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   const suma=k=>todas.reduce((a,r)=>a+(+r[k]||0),0),total=suma('total');
   return cab('Reservas',`${f.length} por venir o en curso`)
-  +`<div class="caja"><h3>Resumen y filtros</h3><div class="f">${sel('estado','Estado',Object.entries(ESTADO_RES).map(([k,e])=>[k,e[0]]))}${sel('origen','Vino por',Object.entries(ORI).map(([k,o])=>[k,o[0]]))}${sel('ciudad','Ciudad',[...new Set(S.reservas.map(ciudad).filter(Boolean))].sort().map(c=>[c,c]))}</div><p style="margin-top:8px"><b>${todas.length}</b> reservas · Total <b>${plata(total)}</b> · Falta cobrar <b>${plata(todas.reduce((a,r)=>a+Math.max(0,r.total-(r.pagado||0)),0))}</b></p></div>`
+  +`<div class="caja"><h3>Resumen y filtros</h3><div class="f">${sel('estado','Estado',Object.entries(ESTADO_RES).map(([k,e])=>[k,e[0]]))}${sel('origen','Vino por',Object.entries(ORI).map(([k,o])=>[k,o[0]]))}${sel('ciudad','Ciudad',[...new Set(S.reservas.map(ciudad).filter(Boolean))].sort().map(c=>[c,c]))}</div><p style="margin-top:8px"><b>${todas.length}</b> reservas · Total <b>${plata(total)}</b> · Falta cobrar <b>${plata(cuentaDe(todas).falta)}</b></p></div>`
   +`<div class="caja"><h3>Actuales y próximas</h3>${f.map(r=>itemRes(r,pill(...pago(r)))).join('')||vacio('No hay reservas para mostrar.')}</div><div class="caja"><h3>Anteriores</h3>${p.map(r=>itemRes(r,pill(...pago(r)))).join('')||vacio('Todavía no hay.')}</div>`;
 },
 cobros(){
-  const d=S.reservas.filter(r=>r.total>(r.pagado||0)).sort((a,b)=>a.llega.localeCompare(b.llega)),t=d.reduce((a,r)=>a+r.total-(r.pagado||0),0);
-  const meses={};for(const r of d){const m=r.llega.slice(0,7);meses[m]=(meses[m]||0)+r.total-(r.pagado||0)}
-  const todo=S.reservas.reduce((a,r)=>a+r.total,0),ya=S.reservas.reduce((a,r)=>a+(r.pagado||0),0),abnb=S.reservas.reduce((a,r)=>a+(r.origen=='a'?r.pagado||0:0),0);
-  return cab('Cobros',`Falta cobrar ${plata(t)}`)+`<div class="caja"><h3>La cuenta</h3><p style="line-height:1.7">Total de las reservas: <b>${plata(todo)}</b><br>Ya cobrado: <b>${plata(ya)}</b>${abnb?` (${plata(abnb)} por Airbnb)`:''}<br>Falta cobrar: <b>${plata(t)}</b>${Object.keys(meses).sort().map(m=>`<br>· ${fmt(num(m+'-01'),{month:'long'})}: ${plata(meses[m])}`).join('')}</p></div><div class="caja">${d.map(r=>itemRes(r,pill(...pago(r))+`<button class="btn ch" data-a="cobrado" data-id="${esc(r.id)}">Cobré todo</button>`)).join('')||vacio('No hay saldos pendientes.')}</div>`;
+  const d=S.reservas.filter(debe).sort((a,b)=>a.llega.localeCompare(b.llega)),c=cuentaDe(S.reservas);
+  const meses={};for(const r of d){const m=r.llega.slice(0,7);meses[m]=(meses[m]||0)+debe(r)}
+  return cab('Cobros',`Falta cobrar ${plata(c.falta)}`)+`<div class="caja"><h3>La cuenta</h3><p style="line-height:1.7">Total de las reservas: <b>${plata(c.total)}</b><br>Lo cobra Airbnb: <b>${plata(c.airbnb)}</b><br>Ya cobrado: <b>${plata(c.cobrado)}</b><br>Falta cobrar: <b>${plata(c.falta)}</b>${Object.keys(meses).sort().map(m=>`<br>· ${fmt(num(m+'-01'),{month:'long'})}: ${plata(meses[m])}`).join('')}</p></div><div class="caja">${d.map(r=>itemRes(r,pill(...pago(r))+`<button class="btn ch" data-a="cobrado" data-id="${esc(r.id)}">Cobré todo</button>`)).join('')||vacio('No hay saldos pendientes.')}</div>`;
 },
 indices(){
   const m=resumenMes(num(S.mes+'-01'));
   const bar=(t,v,max,c,txt)=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${t}</span><b>${txt}</b></div><div class="barra"><i style="width:${max?v*100/max:0}%;background:${c}"></i></div></div>`;
   return cab('Índices',m.nombre,`<button class="btn" data-a="mes" data-n="-1" aria-label="Mes anterior">‹</button><button class="btn" data-a="mes" data-n="1" aria-label="Mes siguiente">›</button>`)+kpis()
   +`<div class="tres"><div class="caja" style="text-align:center"><h3>Ocupación de ${m.nombre}</h3>${dona(m.ocup,160)}<p>${m.vendidas} de ${m.posibles} noches · ${m.cant} reservas</p></div>
-  <div class="caja"><h3>Ingresos del mes</h3><p style="font-size:26px;font-weight:700">${plata(m.total)}</p>${bar('Cobrado',m.cobrado,m.total,'#3F8F52',plata(m.cobrado))}${bar('Por cobrar',m.total-m.cobrado,m.total,'#B7870F',plata(m.total-m.cobrado))}<h3 style="margin-top:12px">Vino por</h3>${Object.entries(m.ori).map(([k,v])=>bar(ORI[k]?.[0]||k,v,m.vendidas,ORI[k]?.[1],v+' n.')).join('')||vacio('Sin reservas este mes.')}</div>
+  <div class="caja"><h3>Ingresos del mes</h3><p style="font-size:26px;font-weight:700">${plata(m.total)}</p>${bar('Cobrado',m.cobrado,m.total,'#3F8F52',plata(m.cobrado))}${bar('Por cobrar',m.total-m.airbnb-m.cobrado,m.total,'#B7870F',plata(m.total-m.airbnb-m.cobrado))}${m.airbnb?bar('Lo cobra Airbnb',m.airbnb,m.total,'#FF385C',plata(m.airbnb)):''}<h3 style="margin-top:12px">Vino por</h3>${Object.entries(m.ori).map(([k,v])=>bar(ORI[k]?.[0]||k,v,m.vendidas,ORI[k]?.[1],v+' n.')).join('')||vacio('Sin reservas este mes.')}</div>
   <div class="caja"><h3>Noches por casita</h3>${[1,2,3,4,5].map(c=>bar('Casita '+c,m.porCasita[c],m.dias,'#A8442A',m.porCasita[c]+' de '+m.dias)).join('')}</div></div>`;
 },
 notas(){

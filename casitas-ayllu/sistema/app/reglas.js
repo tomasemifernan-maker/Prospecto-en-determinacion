@@ -36,9 +36,17 @@ function cotizar(precio,n){
 const choca=(lista,casita,llega,sale,menosId)=>lista.filter(r=>r.id!==menosId&&r.casita==casita&&num(r.llega)<sale&&num(r.sale)>llega);
 // Color de cada reserva: solo su estado, como en el Excel. "Alojados" sale solo, según la fecha de hoy.
 const ESTADO_RES={t:['Tentativa (sin seña)','#C62828','#fff'],r:['Garantizada (con seña)','#F2C230','#2b1c18'],i:['In house','#2E7D4F','#fff']};
-const estadoRes=x=>num(x.llega)<=hoyN()&&hoyN()<num(x.sale)?'i':x.pagado>0?'r':'t';
+// Lo de Airbnb lo cobra Airbnb: nunca cuenta como deuda, diga lo que diga "pagado".
+const esAirbnb=x=>x.origen=='a';
+const debe=x=>esAirbnb(x)?0:Math.max(0,(+x.total||0)-(+x.pagado||0));
+const suma=(l,f)=>l.reduce((a,x)=>a+f(x),0);
+function cuentaDe(l){
+  const total=suma(l,x=>+x.total||0),airbnb=suma(l,x=>esAirbnb(x)?+x.total||0:0),falta=suma(l,debe),cobrado=total-airbnb-falta;
+  return {total,airbnb,falta,cobrado,pc:total>airbnb?Math.round(cobrado*100/(total-airbnb)):0};
+}
+const estadoRes=x=>num(x.llega)<=hoyN()&&hoyN()<num(x.sale)?'i':x.pagado>0||esAirbnb(x)?'r':'t';
 const estiloRes=x=>{const e=ESTADO_RES[estadoRes(x)];return `background:${e[1]};color:${e[2]}`};
-const pago=r=>(r.pagado||0)>=(r.total||0)?['Pagado','#3F8F52']:(r.pagado||0)>0?['Debe '+plata(r.total-r.pagado),'#8a6400']:['Falta señar','#B3261E'];
+const pago=r=>esAirbnb(r)?['Airbnb','#D6294A']:(r.pagado||0)>=(r.total||0)?['Pagado','#3F8F52']:(r.pagado||0)>0?['Debe '+plata(r.total-r.pagado),'#8a6400']:['Falta señar','#B3261E'];
 function telWa(t){let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('549'))return d;if(d.startsWith('54'))d=d.slice(2);d=d.replace(/^0/,'');
   // número argentino con 15 después de la característica: 351 15 555-1234
   if(d.length==12)for(const i of[2,3,4])if(d.substr(i,2)=='15'){d=d.slice(0,i)+d.slice(i+2);break}
@@ -112,6 +120,6 @@ function leerDatos(texto){
   return d;
 }
 function msjRecordatorio(r){
-  const f=num(r.llega)-hoyN(),saldo=r.total-(r.pagado||0);
+  const f=num(r.llega)-hoyN(),saldo=debe(r);
   return `Hola ${r.nombre.split(' ')[0]}, ${f>1?`¡faltan ${f} días!`:f==1?'¡mañana es el día!':'¡hoy es el día!'} Te esperamos el ${larga(num(r.llega))} en ${nombreCasitas(r)}, en ${LUGAR}.${saldo>0?` Recordá que queda un saldo de ${plata(saldo)}.`:''} Cualquier cosa escribinos al 354 651 3006.`;
 }
